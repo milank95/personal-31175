@@ -214,3 +214,115 @@ html[data-font-scope="titles"] #modal-root :is(h1,h2,h3,.editorial,.area-title,.
 #app .day-selector055 .system-day085,#app .day-selector055 .system-day085 *,#app .week-label055 .system-note062{font-family:var(--system-font)!important;font-style:normal!important;letter-spacing:normal!important;font-variant-numeric:tabular-nums;font-weight:500}#app .day-selector055 .system-day085 small{font-weight:400}
 .index-layout085{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:stretch;min-width:0}.index-layout085.single085{grid-template-columns:minmax(0,1fr)}.index-list085{display:grid;gap:8px;min-width:0}.order-arrow085{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px 0 2px;color:var(--muted);min-height:0}.order-shaft085{flex:1;min-height:0;width:2.2px;border-radius:1.1px;background:repeating-linear-gradient(to top,currentColor 0 4px,transparent 4px 11px);background-position:bottom center}.order-tip085{width:16px;height:12px;flex:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.product-index-row057{border-radius:20px;min-height:50px;padding:4px 12px}.index-name08{display:grid;gap:2px;line-height:1.35;min-height:44px;width:100%;padding:5px 0}.index-brand085{font-size:.72rem;color:var(--muted)}.index-brand085:empty{display:none}.cards-title085{font-size:1.05rem;margin-bottom:8px}.routine-cards{scroll-margin-top:16px}.flip-front056 .flip-actions056 .btn,.skip-link057{transition:opacity .22s ease,background .22s ease,color .22s ease}.fixed-icon06{aspect-ratio:1;object-fit:contain;border-radius:23%}.vertical-care .area-symbol{display:grid;place-items:center}.vertical-care .area-symbol .home-icon0511{width:40px;height:40px;flex:none;stroke-width:2!important}.icon{stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){.order-arrow085,.product-index-row057,.flip-front056 .flip-actions056 .btn,.skip-link057{transition:none!important;animation:none!important}}
+
+/* care. 1.0 – mobile layout corrections (staged, not deployed).
+   Allow the single-column grids to shrink inside the padded app shell. */
+.main,.panel,.stack,.field{grid-template-columns:minmax(0,1fr)}
+/* Avoid intrinsic button text enlarging the two-column product controls. */
+.button-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.button-grid>.btn{min-width:0;overflow-wrap:anywhere}
+/* Native form controls must respect their actual grid column (including iOS date controls). */
+.field>input:not([type="range"]):not([type="checkbox"]),.field>select,.field>textarea{box-sizing:border-box;min-width:0;max-width:100%;min-inline-size:0;max-inline-size:100%}
+.field>input[type="date"],.field>input[type="month"]{display:block;width:100%;margin-inline:0}
+.group10 summary,#weights10 summary{cursor:pointer;font-size:1.1rem;font-weight:600;padding:14px 0}
+.item10,.sort10{position:relative;min-width:0}.fav10{position:absolute;top:6px;right:6px;color:var(--ink);background:var(--bg);border-radius:50%;font-size:21px;width:36px;height:36px}.link10{color:var(--muted);background:none;padding:10px 0}.red10{color:var(--danger)!important}.bill10{display:flex;align-items:center;text-align:left;justify-content:space-between;gap:12px;padding:12px 0;background:none;color:var(--ink);border-bottom:1px dashed var(--border)}.bill10 strong{white-space:nowrap}.bill10 span{overflow-wrap:anywhere}.bill10 small{color:var(--muted)}
+.center10,.photo10,.product-image{display:grid!important;place-items:center!important}.product-image>.icon,.photo10>.icon{margin:0!important;position:static!important;transform:none!important}.center10{height:64px}.center10 img{object-fit:contain}.photo10{width:128px;height:128px;margin:auto;border:1px dashed var(--border);border-radius:24px;padding:22px}.photo10 input{display:none}.sort10{padding-left:45px!important}.grip10{position:absolute;left:0;top:0;width:44px;height:100%;display:grid;place-items:center;touch-action:none;cursor:grab;font-size:24px;user-select:none}
+.modal-backdrop.veil10{align-items:center;justify-content:center;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);background:color-mix(in srgb,var(--bg) 72%,transparent);transition:opacity .18s;animation:open10 .2s}.veil10 .sheet{background:transparent!important;box-shadow:none!important;border:none!important;text-align:center;display:grid;gap:18px;color:var(--ink);max-width:400px}.veil10 .grab{display:none}.veil10.out10{opacity:0}#destroy10{background:#bd2937;color:white}#cancel10{background:#ffffff33;color:var(--ink);border:1px solid #ffffff50}#weights10 .icon{width:23px;height:23px}#weights10 .icon+.icon{width:16px;height:16px}@keyframes open10{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.veil10{animation:none!important;transition:none!important}}
+.group10 summary,#weights10 summary{display:flex;justify-content:space-between;align-items:center;list-style:none}.group10 summary::-webkit-details-marker,#weights10 summary::-webkit-details-marker{display:none}.group10 summary:after,#weights10 summary:after{content:'';border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;width:7px;height:7px;transform:rotate(-45deg);margin-right:8px;transition:transform .2s}.group10[open] summary:after,#weights10[open] summary:after{transform:rotate(45deg)}.group10 .theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.group10 .theme-card{height:100%;min-width:0}.group10 .theme-meta h3{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){.group10[open] .theme-grid,#weights10[open] .seg{animation:open10 .22s}}
+.product-image>.icon{position:absolute!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;align-self:center!important}.product-image>.small{position:absolute;top:calc(50% + 24px);text-align:center;left:0;right:0}
+
+/* Borderless button baseline; styled controls may still explicitly define a theme border. */
+button{appearance:none;-webkit-appearance:none;border:0}
+.seg,.seg101{border:0;gap:4px;padding:4px;background:var(--surface);border-radius:999px}
+.seg101{position:relative;isolation:isolate;touch-action:pan-y}
+.seg101 button{flex:1;min-width:0;min-height:40px;padding:7px 4px;line-height:1.2}
+.seg101 .selection055{background:var(--control);transition:none}
+.seg101 button.active,.seg101 button.chosen058{color:var(--button);background:transparent!important;box-shadow:none}
+.seg101 button:not(.active){color:var(--muted)}
+.theme-filter101{display:flex;align-items:center;gap:10px;min-width:0}
+.theme-filter101 .seg{flex:1;min-width:0}
+.star-toggle101{border:0!important;background:transparent;color:var(--ink);display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border-radius:50%;box-shadow:none;transition:color .18s,transform .18s,background-color .18s}
+.star-toggle101 .icon{width:23px;height:23px;stroke-width:1.7;pointer-events:none}
+.star-toggle101:active{background:var(--control);transform:scale(.88)}
+.star-toggle101.fav10{position:absolute;top:3px;right:3px;width:40px;height:40px;color:var(--star-ink,var(--ink))}
+.theme-card,.theme-card.selected,.theme-cover,.flat-product,.list-btn[data-act="area"],.icon-btn,.swatch-row span{border:0}
+.theme-card.selected{outline:none}
+.theme-card.selected .theme-meta>.small{color:var(--ink);font-weight:600}
+.flat-product .product-thumb,.archive-row101 .product-thumb{border:0}
+.tag-filter,.tag-filter.selected{border:0;padding:3px}
+.tag-filter.selected{background:color-mix(in srgb,var(--control) 40%,transparent)}
+.tag-filter[data-id=""].selected{background:var(--control);color:var(--button)}
+/* Inline sort entry in the existing heading, zero extra rows. */
+.sort-hero101{position:relative;padding-right:48px}
+.sort-toggle101{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;padding:0;border:0!important;background:transparent;color:var(--muted);border-radius:50%}
+.sort-toggle101:active{transform:translateY(-50%) scale(.88)!important;background:color-mix(in srgb,var(--control) 28%,transparent)}
+.sort-toggle101 span{display:grid;place-items:center;grid-area:1/1;pointer-events:none}
+.sort-toggle101 .icon{width:22px;height:22px;pointer-events:none}
+.sort-toggle101 .sort-close101,.sort-toggle101.is-on .sort-dots101{opacity:0}
+.sort-toggle101.is-on .sort-close101{opacity:1;color:var(--ink)}
+.grip10{color:var(--muted);padding:0;outline-offset:-3px}
+.grip10 svg{width:21px;height:21px;pointer-events:none}
+.tag-board0510:not(.sorting101) .tag-grip0510{display:none}
+.tag-board0510:not(.sorting101) .tag-row0510{touch-action:pan-y;cursor:default;padding-left:17px}
+.tag-board0510.sorting101 .tag-row0510{touch-action:none}
+.bill10{border:0!important;box-shadow:none!important;border-radius:0;background:transparent;gap:12px}
+.bill10+.bill10{border-top:1px dashed color-mix(in srgb,var(--muted) 32%,transparent)!important}
+.bill10:active{background:color-mix(in srgb,var(--control) 20%,transparent)}
+.link10{border:0!important;background:transparent;box-shadow:none;border-radius:999px}
+.link10:active{background:color-mix(in srgb,var(--control) 25%,transparent)}
+.archive-row101{border:0!important;background:transparent;padding:0;min-height:64px;border-radius:24px;gap:12px;align-items:center}
+.archive-row101 .grow{display:grid;gap:4px;overflow-wrap:anywhere;min-width:0}
+.archive-row101 .grow>strong{display:block;font-size:.95rem;line-height:1.3;font-weight:600}
+.archive-row101 .grow>.small{display:block;font-size:.78rem;line-height:1.35}
+.archive-row101 .product-thumb{width:64px}
+.archive-row101 .product-thumb img{width:100%;height:100%;object-fit:cover}
+@media (prefers-reduced-motion:reduce){.seg101 button,.star-toggle101,.sort-toggle101,.link10,.bill10{animation:none!important;transition:none!important}}
+
+/* 1.0.2 · theme groups, quiet favorites, aligned product filters, image pickers */
+.group10{border:0!important;background:transparent!important;box-shadow:none;border-radius:0;margin:0;}
+.group10>summary{background:transparent!important;border:0!important;box-shadow:none;border-radius:0;padding:13px 2px;min-height:44px;color:var(--ink)}
+.group10>summary:after{flex:none;margin-right:5px;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.group10.fold-closing052>summary:after{transform:rotate(-45deg)}
+.group10[open] .theme-grid{animation:none;padding-bottom:8px}
+#catalog-groups102{display:grid;gap:4px;min-width:0}
+.catalog-empty102{margin:12px 0}
+.star-toggle101,.star-toggle101:active{background:transparent!important;box-shadow:none!important;transform:none!important;transition:none!important}
+.star-toggle101 .icon path{transition:fill .16s ease,stroke .16s ease}
+.star-toggle101 .icon{overflow:visible}
+.star-toggle101[aria-pressed=false] .icon path{fill:none}
+.star-toggle101[aria-pressed=true] .icon path{fill:currentColor}
+/* A filter chip is one pill, never a small pill inside a large one. */
+.tag-filters{gap:7px;align-items:center}
+.tag-filters .tag-filter,.tag-filters .tag-filter.selected{display:inline-flex;min-height:34px;padding:0!important;border:0;border-radius:999px;background:transparent;transition:opacity .15s ease;max-width:100%}
+.tag-filters .tag-filter>.tag,.tag-filters .tag-filter>.all-chip102{display:inline-flex;align-items:center;justify-content:center;min-height:28px;max-width:100%;font-size:.72rem;line-height:1.25;font-weight:600;padding:5px 10px;border:0;border-radius:999px;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+.tag-filters .all-chip102{background:var(--surface);color:var(--muted)}
+.tag-filters .tag-filter[data-id=""].selected{background:transparent;color:var(--ink)}
+.tag-filters .tag-filter[data-id=""].selected .all-chip102{background:var(--control);color:var(--button)}
+.tag-filters:has(.tag-filter[data-id]:not([data-id=""]).selected) .tag-filter:not(.selected){opacity:.70}
+/* Image pickers are accessible square targets, with just one centered pictogram. */
+.photo10,.photo-picker102{position:relative;display:grid!important;place-items:center!important;place-content:center!important;gap:0!important;padding:0!important;box-sizing:border-box;cursor:pointer;overflow:hidden;color:var(--muted);background:var(--surface);border:1px dashed var(--border);border-radius:24px}
+.photo10{width:min(128px,100%);height:auto;aspect-ratio:1;margin:auto;}
+.photo-picker102{width:min(230px,75%);aspect-ratio:1;margin:auto;}
+.photo10>.icon,.photo-picker102>.icon,.product-image>.icon{position:absolute!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;width:34px;height:34px;margin:0!important;align-self:center!important;pointer-events:none}
+.photo10:active,.photo-picker102:active{background:color-mix(in srgb,var(--surface) 88%,var(--control));}
+.photo10.has-image102,.photo-picker102.has-image102{border-style:solid}
+.photo10>img,.photo-picker102>img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;border-radius:inherit}
+.photo-picker102>img{object-fit:cover}
+.center10:empty{display:none!important}
+.image-remove102{margin:8px auto 0;display:block}
+@media(prefers-reduced-motion:reduce){.group10>summary:after,.star-toggle101 .icon path,.tag-filters .tag-filter{transition:none!important}}
+/* Prevent wide display fonts or long German labels from setting the page's intrinsic width. */
+.main{grid-template-columns:minmax(0,1fr);min-width:0}
+.main>.panel,.main>.stack,.main>.hero,.panel>.panel,.panel>.field,.panel>.button-grid,.panel>.stack,.panel>.row{min-width:0}
+.main :is(h1,h2,h3,p,label,button,strong){overflow-wrap:anywhere}
+.main :is(input,select,textarea){min-width:0;max-width:100%}
+.main .button-grid>*{min-width:0}
+.main .row.between>.btn[data-act="new-product"]{min-width:0;flex-shrink:1;overflow-wrap:anywhere;white-space:normal}
+.main .inactive-toggle059{min-width:0;flex-shrink:1}
+.main .inactive-toggle059>.system-note062{min-width:0;overflow-wrap:anywhere}
+/* Interpolate the fill itself, not the star's shape or position. */
+.star-toggle101 .icon path{fill:currentColor!important;fill-opacity:0;transition:fill-opacity .16s ease}
+.star-toggle101[aria-pressed=true] .icon path{fill-opacity:1}
+@media(prefers-reduced-motion:reduce){.star-toggle101 .icon path{transition:none!important}}
