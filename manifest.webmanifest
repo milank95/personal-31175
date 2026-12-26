@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "care.",
+  "short_name": "care.",
+  "description": "Deine persönliche Pflege",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F1F4F4",
+  "theme_color": "#F1F4F4",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
