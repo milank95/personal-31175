@@ -442,13 +442,22 @@ html[data-atmos11="light"] .preview-shell.atmos-preview11 .home-glass111{
 html[data-standalone115]{--safe-top115:env(safe-area-inset-top,0px)}
 html[data-standalone115] .app-shell{padding-top:var(--safe-top115)}
 html[data-standalone115] .top{padding-top:0}
-/* The wallpaper also covers the safe area while scrolling. Fade its foreground copy into the actual wallpaper. */
+/* care. 1.1.6 — the safe-area contrast is drawn over the ENTIRE wallpaper, not a standalone strip.
+   Both layers share viewport coordinates, including when a page scrolls underneath the status bar. */
+:root{--status-wash116:linear-gradient(transparent,transparent)}
+html[data-standalone115] .atmos-wall11::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:var(--status-wash116);background-size:100vw 100dvh;background-position:top center;
+  background-repeat:no-repeat;
+}
+/* Full-viewport copy maintains the exact same gradient geometry. Mask only the foreground content;
+   at scroll position zero the mask is visually invisible because the wallpaper pixels are identical. */
 html[data-standalone115] body::after{
-  content:"";position:fixed;inset:0 0 auto;height:calc(var(--safe-top115) * 1.4);pointer-events:none;z-index:20;
-  background-image:linear-gradient(rgba(0,0,0,.60),rgba(0,0,0,.60)),var(--atmos-wall11);
-  background-size:100vw 100dvh;background-position:top center;
-  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 55%,transparent 100%);
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:20;
+  background-image:var(--status-wash116),var(--atmos-wall11);background-size:100vw 100dvh;
+  background-position:top center;background-repeat:no-repeat;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0px,#000 calc(var(--safe-top115) * .76),transparent calc(var(--safe-top115) * 1.22));
+  mask-image:linear-gradient(to bottom,#000 0px,#000 calc(var(--safe-top115) * .76),transparent calc(var(--safe-top115) * 1.22));
 }
-html[data-standalone115][data-atmos11="dark"] body::after{
-  background-image:var(--atmos-wall11);
-}
+/* Make the base wallpaper use the identical geometry in standalone mode. */
+html[data-standalone115] .atmos-wall11{background-size:100vw 100dvh;background-position:top center}
