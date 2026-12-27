@@ -326,3 +326,95 @@ button{appearance:none;-webkit-appearance:none;border:0}
 .star-toggle101 .icon path{fill:currentColor!important;fill-opacity:0;transition:fill-opacity .16s ease}
 .star-toggle101[aria-pressed=true] .icon path{fill-opacity:1}
 @media(prefers-reduced-motion:reduce){.star-toggle101 .icon path{transition:none!important}}
+
+/* care. 1.1 • Atmosphere material system, shared by every palette. */
+:root{--atmos-panel:var(--surface);--atmos-field:var(--surface);--atmos-card-edge:var(--border);--atmos-track:var(--border);--atmos-nav:var(--nav);--atmos-nav-selection:var(--control);--atmos-selection:var(--control);--atmos-progress:var(--accent);--atmos-skip:var(--muted)}
+html[data-atmos11] body{min-height:100dvh;background:var(--bg)}
+.atmos-wall11{position:fixed;inset:0;pointer-events:none;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat;will-change:opacity}
+#app{background:transparent!important;position:relative;z-index:1}
+.app-shell{background:transparent!important}
+.main :is(.panel,.area-card.simple-area,.list-btn,.flat-product,.flip-face056,.board-zone,.stat-cell,.product-index-row057,.theme-card,.app-icon-tile),.sheet:not(.care-overlay058):not(.veil10 .sheet){background:var(--atmos-panel);border-color:var(--atmos-card-edge);box-shadow:0 6px 24px var(--atmos-shadow)}
+.main .area-card.simple-area{border:1px solid var(--atmos-card-edge)}
+.main :is(.product-image,.tile-icon,.product-thumb,.routine-photo),.sheet :is(.product-image,.tile-icon,.product-thumb,.routine-photo){background-color:var(--atmos-field);border-color:var(--atmos-card-edge)}
+.main :is(.panel,.area-card.simple-area,.list-btn,.flat-product,.product-index-row057,.theme-card){-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.nav-inner.floating-inner055{background:var(--atmos-nav);border-color:var(--atmos-card-edge);box-shadow:0 10px 24px var(--atmos-shadow);-webkit-backdrop-filter:blur(22px) saturate(125%);backdrop-filter:blur(22px) saturate(125%)}
+.nav-inner .selection055{background:var(--atmos-nav-selection);box-shadow:inset 0 0 0 1px var(--atmos-card-edge)}
+.nav-inner .nav-btn.active,.nav-inner .nav-btn.active .nav-symbol{color:var(--nav-active)}
+:is(.seg,.seg101,.motion-selector055){background:var(--atmos-track)}
+:is(.selection055,.seg101 .selection055){background:var(--atmos-selection)}
+:is(.day-selector055,.period-selector055,.nav-inner){background:transparent}
+.day-selector055 .selection055{background:var(--control)}
+.period-selector055 .selection055{background:var(--atmos-panel);box-shadow:inset 0 0 0 1px var(--border)}
+.period-selector055 button.active{color:var(--ink)!important}
+.seg button.active,.seg101 button.active{color:var(--button)}
+.btn:not(.secondary):not(.ghost):not(.danger):not(.text):not(:disabled){background:var(--control);color:var(--button)}
+.btn.secondary{background:var(--atmos-field);border-color:var(--atmos-card-edge)}
+/* One unclipped surface for each flip face. Never draw the check color twice. */
+.routine-track>.flip-card056{border:0!important;background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.flip-face056{isolation:isolate;overflow:hidden;border-radius:32px;background:var(--atmos-panel);background-clip:padding-box}
+.flip-front056 .check-card056,.flip-front056 .check-card056.secondary,.flip-front056 .check-card056:disabled{background:transparent!important;border:0!important;box-shadow:none!important;overflow:hidden;isolation:isolate}
+.flip-front056 .check-card056::before{inset:7px 0!important;background:var(--control);border-radius:999px;box-shadow:none}
+.flip-front056 .check-card056.secondary::before{background:var(--atmos-field);box-shadow:inset 0 0 0 1px var(--atmos-card-edge)}
+.flip-front056 .check-card056:disabled{color:var(--muted);opacity:1;cursor:default}
+.flip-front056 .check-card056:disabled::before{background:var(--atmos-track)}
+.progress-segments057{gap:5px;height:7px}
+.progress-part057{background:var(--atmos-track);overflow:hidden}
+.progress-part057.done{background:var(--atmos-progress);background-size:var(--atmos-bar-size,100%) 100%;background-position:var(--atmos-bar-position,0%) center;background-repeat:no-repeat}
+.progress-part057.skip{border-radius:0;background:repeating-linear-gradient(90deg,var(--atmos-skip) 0px,var(--atmos-skip) 8px,transparent 8px,transparent 12px) center/100% 3px no-repeat}
+.daily-quote057{background:transparent!important;border:0!important;box-shadow:none!important;padding:16px 5px 13px}
+.top .icon-btn{background:transparent}
+:is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select){background:var(--atmos-field);border-color:var(--atmos-card-edge);color:var(--ink);box-sizing:border-box;min-width:0;max-width:100%;min-inline-size:0;max-inline-size:100%}
+:is(input,textarea)::placeholder{color:var(--muted)!important;opacity:1!important}
+.field{min-width:0;max-width:100%;min-inline-size:0}
+input:is([type=date],[type=month],[type=time],[type=datetime-local]){display:block;width:100%!important;inline-size:100%!important;min-width:0!important;min-inline-size:0!important;max-width:100%!important;max-inline-size:100%!important;box-sizing:border-box!important;-webkit-appearance:none;appearance:none;margin:0!important}
+input::-webkit-date-and-time-value{text-align:left;min-width:0;max-width:100%;margin:0}
+input::-webkit-datetime-edit{padding:0;min-width:0;max-width:100%;overflow:hidden}
+input::-webkit-calendar-picker-indicator{flex:none;margin-inline-start:5px}
+.main :is(.row,.field,.panel,.stack,.button-grid)>*{min-inline-size:0}
+.theme-cover[data-atmos-tile]{background:var(--sample-wall)!important;color:var(--sample-ink)!important}
+.theme-cover[data-atmos-tile] .mini-card{background:var(--sample-panel)!important;border-color:var(--sample-edge)!important}
+.theme-cover[data-atmos-tile] .mini-action{background:var(--sample-selection)!important}
+.group10 .theme-meta .theme-sub11{display:block;font-size:.68rem;line-height:1.35;overflow-wrap:anywhere;color:var(--muted);margin:2px 0}
+.star-toggle101 .icon path{transition:none!important}
+.star-toggle101:active .icon{filter:drop-shadow(0 0 7px color-mix(in srgb,currentColor 46%,transparent))}
+.top .brand{justify-content:flex-start;max-width:min(160px,54vw);min-width:0}
+.top .brand .text10{display:block;flex-shrink:1;max-width:100%;overflow:visible}
+.top .brand .brand-img{display:block;height:42px;width:auto;max-width:min(145px,44vw);object-fit:contain;object-position:left center}
+.top .brand .theme-star{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 45%,transparent));transition:filter .18s ease-out}
+.top .brand:active .theme-star,html.aura-quiet11 .top .brand .theme-star{filter:none;transition:none}
+.center10{display:grid;place-items:center;min-height:65px;height:auto;padding:6px;max-width:100%}
+.center10 .text10,.center10 .brand-img{display:block;margin:auto;max-width:100%}
+.preview-shell.atmos-preview11{background:var(--atmos-wall11);color:var(--ink);border-color:var(--atmos-card-edge)}
+.preview-shell.atmos-preview11 :is(.panel,.area-card,.list-btn,.preview-nav055){background:var(--atmos-panel);border-color:var(--atmos-card-edge);box-shadow:0 3px 12px var(--atmos-shadow)}
+.preview-shell .preview-head{min-height:38px;display:flex;align-items:center;justify-content:space-between}
+.preview-shell .preview-head .text10{max-width:64%;height:auto}
+.preview-shell .preview-head .brand-img{max-width:90px;max-height:34px}
+.preview-shell .preview-nav055 span{background:none;color:var(--muted);padding:5px;border-radius:999px;min-width:0}
+.preview-shell .preview-nav055 span.active11{background:var(--atmos-nav-selection);color:var(--nav-active)}
+.preview-demo11{display:flex;gap:6px;flex-wrap:wrap;font-size:.67rem}
+.preview-demo11 span{padding:4px 8px;border-radius:999px;background:var(--atmos-field)}
+.preview-demo11 .ok11{color:var(--success)}.preview-demo11 .warn11{color:var(--danger)}.preview-demo11 .disabled11{color:var(--disabled)}.preview-demo11 .focus11{outline:2px solid var(--focus)}
+.color-list .color-row{min-width:0}
+@media(prefers-reduced-motion:reduce){.top .brand .theme-star{transition:none!important}.star-toggle101:active .icon{filter:none}}
+/* Navigation is deliberately more neutral than the action-button palette. */
+.nav-inner.floating-inner055 > .selection055{background:var(--atmos-nav-selection)!important}
+
+/* Home-only glass: let the background color gently show through without turning the cards into bright glass slabs. */
+.main .area-card.simple-area.wide.vertical-care,
+.preview-shell.atmos-preview11 .home-glass111{
+ background:linear-gradient(145deg,rgba(255,255,255,.035),transparent 76%),var(--atmos-home-panel);
+ -webkit-backdrop-filter:blur(16px) saturate(112%);
+ backdrop-filter:blur(16px) saturate(112%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 6px 24px var(--atmos-shadow);
+}
+html[data-atmos11="light"] .main .area-card.simple-area.wide.vertical-care,
+html[data-atmos11="light"] .preview-shell.atmos-preview11 .home-glass111{
+ background:linear-gradient(145deg,rgba(255,255,255,.065),transparent 76%),var(--atmos-home-panel);
+}
+/* care. 1.1.3: continuous glow value lives on the root, not on the replaced header. */
+:root{--aura-glow113:1}
+.top .brand{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.top .brand .theme-star,.top .brand:active .theme-star,html.aura-quiet11 .top .brand .theme-star{
+ filter:drop-shadow(0 0 calc(8px * var(--aura-glow113)) color-mix(in srgb,var(--accent) calc(45% * var(--aura-glow113)),transparent));
+ transition:none!important;
+}

@@ -1,6 +1,6 @@
 'use strict';
-const VERSION='1.0.2', SCOPE=self.registration.scope, PREFIX='care-app:'+SCOPE+':', CACHE=PREFIX+VERSION;
-const ASSETS=['./index.html','./styles.css?v='+VERSION,'./app.js?v='+VERSION,'./fonts.js?v='+VERSION,'./manifest.webmanifest','./assets/skin.svg','./assets/body.svg','./assets/oral.svg','./assets/icon-180.png','./assets/icon-192.png','./assets/icon-512.png','./assets/fonts/fonts.css?v='+VERSION,'./assets/fonts/manifest.json'];
+const VERSION='1.1.3', SCOPE=self.registration.scope, PREFIX='care-app:'+SCOPE+':', CACHE=PREFIX+VERSION;
+const ASSETS=['./index.html','./styles.css?v='+VERSION,'./app.js?v='+VERSION,'./fonts.js?v='+VERSION,'./manifest.webmanifest','./assets/skin.svg','./assets/body.svg','./assets/oral.svg','./assets/icon-180.png','./assets/icon-180.png?v='+VERSION,'./assets/icon-192.png','./assets/icon-192.png?v='+VERSION,'./assets/icon-512.png','./assets/icon-512.png?v='+VERSION,'./assets/fonts/fonts.css?v='+VERSION,'./assets/fonts/manifest.json'];
 const absolute=p=>new URL(p,SCOPE).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
