@@ -442,22 +442,22 @@ html[data-atmos11="light"] .preview-shell.atmos-preview11 .home-glass111{
 html[data-standalone115]{--safe-top115:env(safe-area-inset-top,0px)}
 html[data-standalone115] .app-shell{padding-top:var(--safe-top115)}
 html[data-standalone115] .top{padding-top:0}
-/* care. 1.1.6 — the safe-area contrast is drawn over the ENTIRE wallpaper, not a standalone strip.
-   Both layers share viewport coordinates, including when a page scrolls underneath the status bar. */
-:root{--status-wash116:linear-gradient(transparent,transparent)}
-html[data-standalone115] .atmos-wall11::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background-image:var(--status-wash116);background-size:100vw 100dvh;background-position:top center;
-  background-repeat:no-repeat;
+/* care. 1.1.7 — Seamless Adaptive, independent of document/scroll height.
+   Native iOS chrome gets the same solid color as the first wallpaper pixel. */
+html[data-atmos11] {
+ background:var(--atmos-top117,var(--bg));
 }
-/* Full-viewport copy maintains the exact same gradient geometry. Mask only the foreground content;
-   at scroll position zero the mask is visually invisible because the wallpaper pixels are identical. */
-html[data-standalone115] body::after{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:20;
-  background-image:var(--status-wash116),var(--atmos-wall11);background-size:100vw 100dvh;
-  background-position:top center;background-repeat:no-repeat;
-  -webkit-mask-image:linear-gradient(to bottom,#000 0px,#000 calc(var(--safe-top115) * .76),transparent calc(var(--safe-top115) * 1.22));
-  mask-image:linear-gradient(to bottom,#000 0px,#000 calc(var(--safe-top115) * .76),transparent calc(var(--safe-top115) * 1.22));
+html[data-atmos11] body {
+ background:transparent;
 }
-/* Make the base wallpaper use the identical geometry in standalone mode. */
-html[data-standalone115] .atmos-wall11{background-size:100vw 100dvh;background-position:top center}
+.atmos-wall11 {
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ z-index:0;
+ background-color:var(--atmos-top117,var(--bg));
+ background-size:100% 100%;
+ background-position:top center;
+ background-repeat:no-repeat;
+ will-change:auto;
+}
