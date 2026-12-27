@@ -418,3 +418,13 @@ html[data-atmos11="light"] .preview-shell.atmos-preview11 .home-glass111{
  filter:drop-shadow(0 0 calc(8px * var(--aura-glow113)) color-mix(in srgb,var(--accent) calc(45% * var(--aura-glow113)),transparent));
  transition:none!important;
 }
+
+/* Restore-scope chooser: native, touch-friendly selection in the current theme. */
+.restore-options114{display:grid;gap:10px;margin:12px 0}
+.restore-option114{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:12px;min-height:44px;padding:14px;border:1px solid var(--atmos-card-edge);border-radius:20px;background:var(--atmos-panel);cursor:pointer;transition:background .16s ease,border-color .16s ease}
+.restore-option114:has(input:checked){border-color:var(--accent);background:var(--atmos-field)}
+.restore-option114 input[type=radio]{margin:3px 0 0;width:18px;height:18px;accent-color:var(--accent)}
+.restore-option114 span{display:grid;gap:5px;min-width:0}
+.restore-option114 strong{font-weight:600;line-height:1.35}
+.restore-option114 small{color:var(--muted);font-size:.82rem;line-height:1.45}
+@media(prefers-reduced-motion:reduce){.restore-option114{transition:none}}

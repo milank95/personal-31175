@@ -15,7 +15,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
-const VERSION='1.1.3', DB='care-local-v1', STORE='state', KEY='care';
+const VERSION='1.1.4', DB='care-local-v1', STORE='state', KEY='care';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clone=x=>JSON.parse(JSON.stringify(x));
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -498,14 +498,14 @@ const confirm05=confirmAction;
 confirmAction=function(title,text,fn){return confirm05(title,!state.safety?.drafts&&text==='Nicht bestätigte Änderungen werden als Entwurf behalten, wenn die Entwurfssicherung aktiv ist.'?'Nicht bestätigte Änderungen werden verworfen.':text,()=>{if(/löschen|entfernen|wiederherstellen|startdaten ergänzen/i.test(title)&&state.safety.automatic){safetyPoint('Vor '+title.replace(/\?$/,''));persist({automatic:false});}fn();});};
 function safetySelect(key,values){return `<select data-safety="${key}">${values.map(([k,n])=>`<option value="${k}" ${String(state.safety[key])===String(k)?'selected':''}>${esc(n)}</option>`).join('')}</select>`;}
 function safetyToggle(key,label){return `<label class="row between"><span>${esc(label)}</span><input type="checkbox" data-safety="${key}" ${state.safety[key]?'checked':''}></label>`;}
-backupPage=function(){const s=state.safety;return `${heading('Lokal & privat','Datensicherung.','Deine Daten bleiben auf deinem Gerät.')}<section class="panel stack"><h2>Automatisches Speichern</h2><p class="small muted">Bestätigte Änderungen werden automatisch gespeichert. Entwürfe werden separat abgelegt, ohne deine bestätigten Daten zu ändern.</p><p id="safety-status" class="small ${storageError?'bad':'muted'}">${storageError?'Speicherung fehlgeschlagen.':persistMode==='memory'?'Kein dauerhafter Speicher.':'Lokaler Speicher aktiv.'}</p>${safetyToggle('drafts','Entwürfe automatisch sichern')}${Object.entries(safetyAux.drafts).filter(([k])=>k!=='icon').map(([k,d])=>`<div class="panel plain"><strong>${safetyLabels[k]}</strong><p class="small muted">${safetyFormat(d.at)}</p><div class="button-grid">${button('Fortsetzen','safety-resume','btn secondary compact',data('key',k))}${button('Verwerfen','safety-discard','btn secondary compact',data('key',k))}</div></div>`).join('')||'<p class="small muted">Keine gespeicherten Entwürfe.</p>'}<p class="small muted">Je ein letzter Entwurf pro Editor; neue Eingaben desselben Typs ersetzen ihn. Bereits bestätigte Daten bleiben unverändert.</p></section><section class="panel stack"><h2>Lokale Wiederherstellungspunkte</h2>${safetyToggle('automatic','Automatische lokale Sicherung')}<label class="field">Intervall${safetySelect('interval',[['change','Nach jeder bestätigten Änderung'],['daily','Täglich bei App-Nutzung'],['weekly','Wöchentlich bei App-Nutzung']])}</label><label class="field">Wiederherstellungspunkte behalten${safetySelect('retention',[[3,'3'],[7,'7'],[14,'14'],[30,'30']])}</label><p class="small muted">Zuletzt automatisch: ${safetyFormat(s.lastAuto)}. Sicherungen entstehen nur bei laufender App. Bei aktiviertem Automatismus wird vor größeren Änderungen zusätzlich ein Punkt angelegt.</p>${button('Jetzt lokalen Punkt erstellen','safety-point','btn secondary full','','restore')}${safetyAux.points.map(p=>`<div class="panel plain"><strong>${esc(p.reason)}</strong><p class="small muted">${safetyFormat(p.at)} · ${p.data.products?.length||0} Produkte · ${p.data.purchases?.length||0} Käufe</p><div class="button-grid">${button('Wiederherstellen','safety-restore','btn secondary compact',data('id',p.id))}${button('Löschen','safety-delete','btn secondary compact',data('id',p.id))}</div></div>`).join('')||'<p class="small muted">Noch keine Wiederherstellungspunkte.</p>'}<p class="note">Lokale Punkte schützen nicht vor Geräteverlust oder Löschung des gesamten App-Speichers.</p></section><section class="panel stack"><h2>Externes Backup</h2>${safetyToggle('reminder','Backup-Hinweis auf der Startseite')}<label class="field">Erinnerungsintervall${safetySelect('reminderDays',[[7,'Wöchentlich'],[14,'Alle 14 Tage'],[30,'Alle 30 Tage']])}</label><p class="small muted">Letzter Export gestartet: ${safetyFormat(s.lastExport)}. Speichere die Datei selbst in Dateien oder iCloud Drive. care. kann nicht prüfen, ob sie dort angekommen ist.</p>${button('Vollständiges Backup exportieren','export-backup','btn full','','download')}${button('Backup wiederherstellen','import-backup','btn secondary full','','upload')}<p class="small muted">Ein Import ersetzt den bestätigten Datenbestand. Vorher wird ein lokaler Wiederherstellungspunkt angelegt.</p></section><section class="panel"><h2>Speicherstatus</h2><p class="small muted" id="safety-storage-info">${persistMode==='idb'?'IndexedDB aktiv':persistMode==='local'?'Begrenzter Ersatzspeicher aktiv':'Nur temporärer Speicher'}.</p>${button('Dauerhaften Speicher anfragen','safety-persistent','btn secondary full','','shield')}</section><section class="panel"><h2>Private Startdaten</h2><p class="small muted">Fehlende Produkte ergänzen; eigene Änderungen, Käufe und Routinen bleiben erhalten.</p>${button('Startdaten importieren','import-starter','btn secondary full','','upload')}</section>`;};
+backupPage=function(){const s=state.safety;return `${heading('Lokal & privat','Datensicherung.','Deine Daten bleiben auf deinem Gerät.')}<section class="panel stack"><h2>Automatisches Speichern</h2><p class="small muted">Bestätigte Änderungen werden automatisch gespeichert. Entwürfe werden separat abgelegt, ohne deine bestätigten Daten zu ändern.</p><p id="safety-status" class="small ${storageError?'bad':'muted'}">${storageError?'Speicherung fehlgeschlagen.':persistMode==='memory'?'Kein dauerhafter Speicher.':'Lokaler Speicher aktiv.'}</p>${safetyToggle('drafts','Entwürfe automatisch sichern')}${Object.entries(safetyAux.drafts).filter(([k])=>k!=='icon').map(([k,d])=>`<div class="panel plain"><strong>${safetyLabels[k]}</strong><p class="small muted">${safetyFormat(d.at)}</p><div class="button-grid">${button('Fortsetzen','safety-resume','btn secondary compact',data('key',k))}${button('Verwerfen','safety-discard','btn secondary compact',data('key',k))}</div></div>`).join('')||'<p class="small muted">Keine gespeicherten Entwürfe.</p>'}<p class="small muted">Je ein letzter Entwurf pro Editor; neue Eingaben desselben Typs ersetzen ihn. Bereits bestätigte Daten bleiben unverändert.</p></section><section class="panel stack"><h2>Lokale Wiederherstellungspunkte</h2>${safetyToggle('automatic','Automatische lokale Sicherung')}<label class="field">Intervall${safetySelect('interval',[['change','Nach jeder bestätigten Änderung'],['daily','Täglich bei App-Nutzung'],['weekly','Wöchentlich bei App-Nutzung']])}</label><label class="field">Wiederherstellungspunkte behalten${safetySelect('retention',[[3,'3'],[7,'7'],[14,'14'],[30,'30']])}</label><p class="small muted">Zuletzt automatisch: ${safetyFormat(s.lastAuto)}. Sicherungen entstehen nur bei laufender App. Bei aktiviertem Automatismus wird vor größeren Änderungen zusätzlich ein Punkt angelegt.</p>${button('Jetzt lokalen Punkt erstellen','safety-point','btn secondary full','','restore')}${safetyAux.points.map(p=>`<div class="panel plain"><strong>${esc(p.reason)}</strong><p class="small muted">${safetyFormat(p.at)} · ${p.data.products?.length||0} Produkte · ${p.data.purchases?.length||0} Käufe</p><div class="button-grid">${button('Wiederherstellen','safety-restore','btn secondary compact',data('id',p.id))}${button('Löschen','safety-delete','btn secondary compact',data('id',p.id))}</div></div>`).join('')||'<p class="small muted">Noch keine Wiederherstellungspunkte.</p>'}<p class="note">Lokale Punkte schützen nicht vor Geräteverlust oder Löschung des gesamten App-Speichers.</p></section><section class="panel stack"><h2>Externes Backup</h2>${safetyToggle('reminder','Backup-Hinweis auf der Startseite')}<label class="field">Erinnerungsintervall${safetySelect('reminderDays',[[7,'Wöchentlich'],[14,'Alle 14 Tage'],[30,'Alle 30 Tage']])}</label><p class="small muted">Letzter Export gestartet: ${safetyFormat(s.lastExport)}. Speichere die Datei selbst in Dateien oder iCloud Drive. care. kann nicht prüfen, ob sie dort angekommen ist.</p>${button('Vollständiges Backup exportieren','export-backup','btn full','','download')}${button('Backup wiederherstellen','import-backup','btn secondary full','','upload')}<p class="small muted">Das Backup enthält auch Produktbilder. Beim Import entscheidest du, ob deine aktuelle Gestaltung bleibt oder persönliche Design-Einstellungen übernommen werden. Standard-Themes bleiben auf dem Stand dieser App. Vorher wird ein lokaler Wiederherstellungspunkt angelegt.</p></section><section class="panel"><h2>Speicherstatus</h2><p class="small muted" id="safety-storage-info">${persistMode==='idb'?'IndexedDB aktiv':persistMode==='local'?'Begrenzter Ersatzspeicher aktiv':'Nur temporärer Speicher'}.</p>${button('Dauerhaften Speicher anfragen','safety-persistent','btn secondary full','','shield')}</section><section class="panel"><h2>Private Startdaten</h2><p class="small muted">Fehlende Produkte ergänzen; eigene Änderungen, Käufe und Routinen bleiben erhalten. Deine aktuelle Gestaltung bleibt unverändert.</p>${button('Startdaten importieren','import-starter','btn secondary full','','upload')}</section>`;};
 const home05=home;home=function(){return home05();};
 const render05=render;render=function(){render05();safetyStatus();};
 exportBackup=function(){state.safety.lastExport=safetyTime();state.safety.snoozedAt=null;const payload={kind:'care-backup',version:VERSION,exportedAt:state.safety.lastExport,data:clone(state),drafts:clone(safetyAux.drafts)};downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),`Care-Backup-${todayKey()}.json`);persist({automatic:false});render();toast('Export gestartet. Bitte Datei extern speichern.');};
 const selectFile05=selectFile;
 selectFile=function(kind){if(kind!=='backup')return selectFile05(kind);const f=$('#file-input');f.value='';f.accept='.json,application/json';f.onchange=async()=>{if(!f.files?.[0])return;try{const file=f.files[0];if(file.size>100*1024*1024)throw Error('Backup ist größer als 100 MB.');const v=JSON.parse(await file.text());if(v.kind!=='care-backup')throw Error('Bitte ein Care-Backup auswählen.');const n=normalize(v.data);confirm05('Backup wiederherstellen?','Der aktuelle bestätigte Datenbestand wird ersetzt. Vorher wird ein lokaler Wiederherstellungspunkt angelegt. Aktuelle Entwürfe bleiben erhalten; mitgelieferte Entwürfe werden ergänzt, wenn kein aktueller Entwurf des gleichen Typs existiert.',async()=>{await restore06(n,'Vor externem Import',v.drafts,'Backup wiederhergestellt.');});}catch(e){toast(e.message||'Backup konnte nicht importiert werden.');}};f.click();};
 document.addEventListener('change',e=>{const k=e.target.dataset.safety;if(!k||!Object.hasOwn(SAFETY_DEFAULT,k))return;const el=e.target;state.safety[k]=el.type==='checkbox'?el.checked:['retention','reminderDays'].includes(k)?Number(el.value):el.value;state.safety=safetyPrefs(state.safety);if(k==='retention')safetyTrim();if(k==='reminder'&&state.safety.reminder&&!state.safety.lastExport)state.safety.reminderSince=safetyTime();persist({automatic:false});render();});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!b.dataset.act.startsWith('safety-'))return;e.stopImmediatePropagation();const d=b.dataset;switch(d.act){case 'safety-resume':safetyResume(d.key);break;case 'safety-discard':confirm05('Entwurf verwerfen?','Nur dieser unbestätigte Entwurf wird entfernt.',()=>{safetyClear(d.key);render();});break;case 'safety-point':safetyPoint('Manuell');persist({automatic:false}).then(ok=>{render();if(ok)toast('Wiederherstellungspunkt gespeichert.');});break;case 'safety-delete':confirm05('Wiederherstellungspunkt löschen?','Der aktuelle Datenbestand bleibt unverändert.',()=>{safetyAux.points=safetyAux.points.filter(p=>p.id!==d.id);persist({automatic:false});render();});break;case 'safety-restore':{const p=safetyAux.points.find(p=>p.id===d.id);if(!p)break;let n;try{n=normalize(p.data);}catch(err){toast(err.message);break;}confirm05('Wiederherstellungspunkt öffnen?','Der bestätigte Datenbestand wird auf diesen Zeitpunkt zurückgesetzt. Neuere Käufe und Änderungen sind dann nur im zusätzlich angelegten Wiederherstellungspunkt enthalten. Entwürfe bleiben separat erhalten.',async()=>{const prefs=clone(state.safety);n.safety=prefs;await restore06(n,'Vor lokaler Wiederherstellung',null,'Wiederherstellungspunkt übernommen.');});break;}case 'safety-persistent':(async()=>{try{const yes=await navigator.storage?.persist?.();const el=$('#safety-storage-info');if(el)el.textContent=yes?'Dauerhafter Speicher wurde vom Browser gewährt.':'Der Browser hat dauerhaften Speicher nicht zugesichert. Externes Backup bleibt wichtig.';}catch{toast('Speicheranfrage nicht verfügbar.');}})();break;}},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!b.dataset.act.startsWith('safety-'))return;e.stopImmediatePropagation();const d=b.dataset;switch(d.act){case 'safety-resume':safetyResume(d.key);break;case 'safety-discard':confirm05('Entwurf verwerfen?','Nur dieser unbestätigte Entwurf wird entfernt.',()=>{safetyClear(d.key);render();});break;case 'safety-point':safetyPoint('Manuell');persist({automatic:false}).then(ok=>{render();if(ok)toast('Wiederherstellungspunkt gespeichert.');});break;case 'safety-delete':confirm05('Wiederherstellungspunkt löschen?','Der aktuelle Datenbestand bleibt unverändert.',()=>{safetyAux.points=safetyAux.points.filter(p=>p.id!==d.id);persist({automatic:false});render();});break;case 'safety-restore':{const p=safetyAux.points.find(p=>p.id===d.id);if(!p)break;chooseRestore114(p.data,null,true);break;}case 'safety-persistent':(async()=>{try{const yes=await navigator.storage?.persist?.();const el=$('#safety-storage-info');if(el)el.textContent=yes?'Dauerhafter Speicher wurde vom Browser gewährt.':'Der Browser hat dauerhaften Speicher nicht zugesichert. Externes Backup bleibt wichtig.';}catch{toast('Speicheranfrage nicht verfügbar.');}})();break;}},true);
 function safetyOnUse(){if(!safetyReady||storageError)return;if(safetyMaybePoint(false)){persist({automatic:false});if(route.page==='backup')render();}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')safetyCapture();else safetyOnUse();});window.addEventListener('pagehide',safetyCapture);
 let safetyLastCheck=0;document.addEventListener('click',()=>{if(Date.now()-safetyLastCheck>60000){safetyLastCheck=Date.now();safetyOnUse();}});
@@ -1314,6 +1314,138 @@ upgrade10=function(n){
    n.installed113=true;
  }
  return n;
+};
+
+const HISTORICAL_ATMOS114=[{"id":"atmos-gintoki","name":"Gintoki Sakata","mode":"dark","colors":{"bg":"#142330","surface":"#20313E","accent":"#B7DCEA","control":"#C9E1E9","ink":"#F3F8FC","muted":"#B8C9D7","button":"#172B39","border":"#A1B8CE","icon":"#B8C9D7","nav":"#20313E","nav-active":"#F3F8FC","success":"#B4D3AE","danger":"#FFC0BF","focus":"#B8C9D7","disabled":"#B8C9D7"}},{"id":"atmos-ichigo","name":"Ichigo Kurosaki","mode":"dark","colors":{"bg":"#100E13","surface":"#21191E","accent":"#FF9864","control":"#FEB27C","ink":"#FFF3EC","muted":"#D5B6AD","button":"#29151D","border":"#B77F71","icon":"#D5B6AD","nav":"#21191E","nav-active":"#FFF3EC","success":"#B4D3AE","danger":"#FFC0BF","focus":"#D5B6AD","disabled":"#D5B6AD"}},{"id":"atmos-johan","name":"Johan Liebert","mode":"dark","colors":{"bg":"#30272C","surface":"#2D272B","accent":"#D9C4B8","control":"#E7D6C9","ink":"#F9F2EB","muted":"#BAAAA5","button":"#251E21","border":"#A58B87","icon":"#BAAAA5","nav":"#2D272B","nav-active":"#F9F2EB","success":"#B4D3AE","danger":"#FFC0BF","focus":"#BAAAA5","disabled":"#BAAAA5"}},{"id":"atmos-tenma","name":"Dr. Kenzo Tenma","mode":"light","colors":{"bg":"#C1D0C6","surface":"#EAF0E5","accent":"#3B6C5F","control":"#527D72","ink":"#243E38","muted":"#3C5146","button":"#FFFFFF","border":"#617D70","icon":"#3C5146","nav":"#EAF0E5","nav-active":"#243E38","success":"#41683D","danger":"#A13B42","focus":"#3C5146","disabled":"#3C5146"}},{"id":"atmos-kiritsugu","name":"Kiritsugu Emiya","mode":"dark","colors":{"bg":"#151A17","surface":"#222923","accent":"#CCD2AD","control":"#B6BFA1","ink":"#F3F1E8","muted":"#C1C6B9","button":"#252B21","border":"#8C9B89","icon":"#C1C6B9","nav":"#222923","nav-active":"#F3F1E8","success":"#B4D3AE","danger":"#FFC0BF","focus":"#C1C6B9","disabled":"#C1C6B9"}},{"id":"atmos-kyoya","name":"Kyoya Tategami","mode":"dark","colors":{"bg":"#0D2018","surface":"#193026","accent":"#BADF8D","control":"#D4E8A6","ink":"#F0F7E8","muted":"#B6C9B5","button":"#192D1C","border":"#87BF86","icon":"#B6C9B5","nav":"#193026","nav-active":"#F0F7E8","success":"#B4D3AE","danger":"#FFC0BF","focus":"#B6C9B5","disabled":"#B6C9B5"}},{"id":"atmos-killua","name":"Killua Zoldyck","mode":"dark","colors":{"bg":"#302C43","surface":"#494159","accent":"#C0AEDF","control":"#BDAFDC","ink":"#F5EEFC","muted":"#DCCFE8","button":"#30283F","border":"#9385AC","icon":"#DCCFE8","nav":"#494159","nav-active":"#F5EEFC","success":"#B4D3AE","danger":"#FFC0BF","focus":"#DCCFE8","disabled":"#DCCFE8"}},{"id":"atmos-saber","name":"Artoria Pendragon","mode":"light","colors":{"bg":"#D0DCF5","surface":"#F9F8FC","accent":"#354F91","control":"#385A9C","ink":"#23365A","muted":"#304363","button":"#FFFFFF","border":"#5373AC","icon":"#304363","nav":"#F9F8FC","nav-active":"#23365A","success":"#41683D","danger":"#A13B42","focus":"#304363","disabled":"#304363"}},{"id":"atmos-rei","name":"Rei Kiriyama","mode":"dark","colors":{"bg":"#1B2133","surface":"#292D42","accent":"#E3BEAB","control":"#BEC7DF","ink":"#FCF2EC","muted":"#CAD0E1","button":"#29334A","border":"#94A4C1","icon":"#CAD0E1","nav":"#292D42","nav-active":"#FCF2EC","success":"#B4D3AE","danger":"#FFC0BF","focus":"#CAD0E1","disabled":"#CAD0E1"}},{"id":"atmos-shiroyasha","name":"Shiroyasha","mode":"light","colors":{"bg":"#E6E7E5","surface":"#FBFAF6","accent":"#A23A4C","control":"#903343","ink":"#252C32","muted":"#46535C","button":"#FFF9F9","border":"#8F9DA4","icon":"#46535C","nav":"#FBFAF6","nav-active":"#252C32","success":"#41683D","danger":"#A13B42","focus":"#46535C","disabled":"#46535C"}},{"id":"atmos-arthur","name":"Arthur Morgan","mode":"dark","colors":{"bg":"#241D19","surface":"#342820","accent":"#E3C69A","control":"#E1C59B","ink":"#F9EFE0","muted":"#D7C6B4","button":"#322219","border":"#B19673","icon":"#D7C6B4","nav":"#342820","nav-active":"#F9EFE0","success":"#B4D3AE","danger":"#FFC0BF","focus":"#D7C6B4","disabled":"#D7C6B4"}},{"id":"atmos-cloud","name":"Cloud Strife","mode":"dark","colors":{"bg":"#1D303C","surface":"#2B404B","accent":"#B0E4DF","control":"#C0DEDF","ink":"#F1FAF9","muted":"#D0E0E2","button":"#19363A","border":"#89B8BB","icon":"#D0E0E2","nav":"#2B404B","nav-active":"#F1FAF9","success":"#B4D3AE","danger":"#FFC0BF","focus":"#D0E0E2","disabled":"#D0E0E2"}},{"id":"atmos-jason","name":"Jason","mode":"light","colors":{"bg":"#E3DEC6","surface":"#F6F0E2","accent":"#30665E","control":"#2F645C","ink":"#203C37","muted":"#3D5A4D","button":"#FFFDF4","border":"#678F80","icon":"#3D5A4D","nav":"#F6F0E2","nav-active":"#203C37","success":"#41683D","danger":"#A13B42","focus":"#3D5A4D","disabled":"#3D5A4D"}},{"id":"atmos-lucia","name":"Lucia","mode":"dark","colors":{"bg":"#18182B","surface":"#2A243B","accent":"#F0A5D1","control":"#E9B2D8","ink":"#FFF0FA","muted":"#D9CBEA","button":"#2A1C37","border":"#B79CCD","icon":"#D9CBEA","nav":"#2A243B","nav-active":"#FFF0FA","success":"#B4D3AE","danger":"#FFC0BF","focus":"#D9CBEA","disabled":"#D9CBEA"}},{"id":"atmos-alabama","name":"Saban Legacy","mode":"dark","colors":{"bg":"#27191F","surface":"#391F2A","accent":"#F2D5DB","control":"#F5E0DF","ink":"#FFF2EF","muted":"#E5C8D0","button":"#4A162A","border":"#B38B96","icon":"#E5C8D0","nav":"#391F2A","nav-active":"#FFF2EF","success":"#B4D3AE","danger":"#FFC0BF","focus":"#E5C8D0","disabled":"#E5C8D0"}},{"id":"atmos-the-u","name":"The U","mode":"dark","colors":{"bg":"#112C25","surface":"#204538","accent":"#FDBA82","control":"#FFD0A0","ink":"#FAF6E6","muted":"#C9DCBC","button":"#332518","border":"#B5B58A","icon":"#C9DCBC","nav":"#204538","nav-active":"#FAF6E6","success":"#B4D3AE","danger":"#FFC0BF","focus":"#C9DCBC","disabled":"#C9DCBC"}},{"id":"atmos-brighton","name":"Brighton Seagulls","mode":"dark","colors":{"bg":"#122D57","surface":"#1E406B","accent":"#D3EFFF","control":"#E9F6FF","ink":"#F5FBFF","muted":"#D0E3F8","button":"#183754","border":"#89B8DC","icon":"#D0E3F8","nav":"#1E406B","nav-active":"#F5FBFF","success":"#B4D3AE","danger":"#FFC0BF","focus":"#D0E3F8","disabled":"#D0E3F8"}},{"id":"atmos-syntax-day","name":"Syntax Day","mode":"light","colors":{"bg":"#D9E5E3","surface":"#F9F7F1","accent":"#575684","control":"#3E696D","ink":"#293B42","muted":"#435C60","button":"#FFFFFF","border":"#7E9A9F","icon":"#435C60","nav":"#F9F7F1","nav-active":"#293B42","success":"#41683D","danger":"#A13B42","focus":"#435C60","disabled":"#435C60"}},{"id":"atmos-monokai","name":"Monokai","mode":"dark","colors":{"bg":"#272822","surface":"#37392E","accent":"#C7E987","control":"#CBE987","ink":"#F8F8EE","muted":"#D1D4BD","button":"#29311C","border":"#99AD74","icon":"#D1D4BD","nav":"#37392E","nav-active":"#F8F8EE","success":"#B4D3AE","danger":"#FFC0BF","focus":"#D1D4BD","disabled":"#D1D4BD"}},{"id":"atmos-madoka","name":"Madoka Kaname","mode":"light","colors":{"bg":"#F3E4ED","surface":"#FFF7F9","accent":"#A04D7B","control":"#B95888","ink":"#4C2942","muted":"#714962","button":"#FFFFFF","border":"#B486A2","icon":"#714962","nav":"#FFF7F9","nav-active":"#4C2942","success":"#41683D","danger":"#A13B42","focus":"#714962","disabled":"#714962"}},{"id":"atmos-hell","name":"Hell","mode":"dark","colors":{"bg":"#210D29","surface":"#2A0D27","accent":"#FFD993","control":"#F795BB","ink":"#FFF3F5","muted":"#E8CBD5","button":"#34152D","border":"#925D81","icon":"#E8CBD5","nav":"#2A0D27","nav-active":"#FFF3F5","success":"#B4D3AE","danger":"#FFC0BF","focus":"#E8CBD5","disabled":"#E8CBD5"}},{"id":"atmos-paradise","name":"Paradise","mode":"light","colors":{"bg":"#FAE8EB","surface":"#FFFAF9","accent":"#994363","control":"#F0B9C9","ink":"#4A2940","muted":"#674858","button":"#4A2940","border":"#CEADBC","icon":"#674858","nav":"#FFF4F0","nav-active":"#4A2940","success":"#41683D","danger":"#A13B42","focus":"#674858","disabled":"#674858"}},{"id":"atmos-cloud","name":"Cloud Strife","mode":"light","colors":{"bg":"#CCE0E4","surface":"#F3FAF8","accent":"#24766C","control":"#367A77","ink":"#243D45","muted":"#35515A","button":"#FFFFFF","border":"#28625F","icon":"#35515A","nav":"#F3FAF8","nav-active":"#243D45","success":"#41683D","danger":"#A13B42","focus":"#35515A","disabled":"#35515A"}},{"id":"atmos-lucia","name":"Lucia","mode":"dark","colors":{"bg":"#17172F","surface":"#25233B","accent":"#FF99D9","control":"#FFA9DB","ink":"#FFF3FC","muted":"#DDD0EF","button":"#211832","border":"#BF9BD4","icon":"#DDD0EF","nav":"#25233B","nav-active":"#FFF3FC","success":"#B4D3AE","danger":"#FFC0BF","focus":"#DDD0EF","disabled":"#DDD0EF"}}];
+/* care. 1.1.4 — release-owned catalog and two explicit restoration scopes.
+   Old factory presets are references, not importable design assets. */
+const FACTORY_HISTORY114=[...LEGACY11,...old10,...OLD_FACTORY08,...Object.values(OLD_FACTORY111),...HISTORICAL_ATMOS114,...ATMOS_DATA11.themes];
+const releaseThemes114=()=>clone(ATMOS_DATA11.themes);
+const validMode114=t=>['light','dark'].includes(t.mode)?t.mode:darkish(t.colors.bg)?'dark':'light';
+const colorEquals114=(a,b)=>fields.every(([k])=>String(a?.colors?.[k]||'').toUpperCase()===String(b?.colors?.[k]||'').toUpperCase());
+const factoryMatch114=t=>FACTORY_HISTORY114.some(f=>f.id===t.id&&f.name===t.name&&colorEquals114(t,f)&&(!t.mode||!f.mode||t.mode===f.mode));
+function mapFactory114(key,catalog){
+ if(catalog.some(t=>t.id===key))return key;
+ const k=LEGACY_MAP11[key];return k&&catalog.some(t=>t.id==='atmos-'+k)?'atmos-'+k:null;
+}
+function rebaseThemes114(source,base=null){
+ const themes=releaseThemes114(), map=new Map();
+ const built=new Set(themes.map(t=>t.id));
+ // Genuine personal designs are retained, never allowed to replace a release preset.
+ const addOwn=t=>{
+   const mode=validMode114(t),src=t.restoreSource114||t.id,originalName=t.restoreName114||t.name;
+   const existing=themes.find(x=>!built.has(x.id)&&(x.id===t.id||x.restoreSource114===src)
+    &&(x.restoreName114||x.name)===originalName&&x.mode===mode&&colorEquals114(x,t));
+   if(existing)return existing.id;
+   const copy=clone(t);copy.mode=mode;copy.collection='eigene';copy.pair=null;copy.original=null;
+   if(themes.some(x=>x.id===copy.id)){
+     copy.id=id();copy.restoreSource114=src;copy.restoreName114=originalName;
+   }
+   if(themes.some(x=>x.name.toLocaleLowerCase()===copy.name.toLocaleLowerCase())){
+     copy.restoreSource114=src;copy.restoreName114=originalName;
+     const stem=originalName.slice(0,55)+' · Eigenes';let name=stem,i=2;
+     while(themes.some(x=>x.name.toLocaleLowerCase()===name.toLocaleLowerCase()))name=stem+' '+i++;
+     copy.name=name;
+   }
+   themes.push(copy);return copy.id;
+ };
+ if(base)for(const t of base.themes||[]){
+   if(!validateTheme(t)||factoryMatch114(t))continue;
+   addOwn(t);
+ }
+ for(const t of source.themes||[]){
+   if(!validateTheme(t))continue;
+   if(factoryMatch114(t)){const key=mapFactory114(t.id,themes);if(key)map.set(t.id,key);}
+   else map.set(t.id,addOwn(t));
+ }
+ const refs=source.appearance||{},resolve=k=>map.get(k)||mapFactory114(k,themes);
+ const fallback=m=>{const key=m==='light'?'atmos-shiroyasha':'atmos-gintoki';return themes.find(t=>t.id===key&&t.mode===m)?.id||themes.find(t=>t.mode===m)?.id;};
+ const pick=(key,m)=>{const wanted=resolve(key);return themes.some(t=>t.id===wanted&&t.mode===m)?wanted:fallback(m);};
+ const a={mode:['auto','light','dark'].includes(refs.mode)?refs.mode:'auto',light:pick(refs.light,'light'),dark:pick(refs.dark,'dark'),manual:null};
+ const manual=resolve(refs.manual);
+ if(refs.mode==='manual'&&manual){const t=themes.find(x=>x.id===manual);if(t){a.mode=t.mode;a[t.mode]=t.id;}}
+ a.manual=themes.some(t=>t.id===manual)?manual:a[a.mode==='dark'?'dark':'light'];
+ const favs=[...new Set((Array.isArray(source.favs10)?source.favs10:[]).map(resolve).filter(k=>k&&themes.some(t=>t.id===k)))];
+ return {themes,appearance:a,favs10:favs};
+}
+const upgradeBefore114=upgrade10;
+upgrade10=function(n){
+ const apply=n.installed114!==true;
+ const before=apply?{themes:clone(n.themes||[]),appearance:clone(n.appearance||{}),favs10:clone(n.favs10||[])}:null;
+ n=upgradeBefore114(n);
+ if(apply){Object.assign(n,rebaseThemes114(before));n.installed114=true;}
+ return n;
+};
+// Keep persisted personal data and preferences distinct; explicitly copy data fields
+// from the validated/migrated input, not unknown app-structure fields.
+const BACKUP_DATA114=['areas','products','routineConfig','routineVersions','routineOverrides','routineLogs','purchases','categoryTemplates','starterImported','deodorantTagInitialized','dailyQuote'];
+function restoreData114(raw,includeDesign=false,destination=state){
+ // Normalize with the existing historical data migrations first (e.g. generic mouthwash).
+ // Themes are not assigned from this normalized snapshot in data-only mode.
+ const source=normalize(raw);
+ if(!Array.isArray(source.products)||!Array.isArray(source.areas))throw Error('Ungültiger Datenbestand.');
+ const result=clone(destination);
+ for(const key of BACKUP_DATA114)if(Object.hasOwn(source,key))result[key]=clone(source[key]);
+ const sourceQuote=quotePrefs058(source.quoteAppearance),destQuote=quotePrefs058(destination.quoteAppearance);
+ // The actual quote and its rotation are personal content; display styling is appearance.
+ for(const k of ['mode','fixed','pausedDay','fixedKind','custom','pin09'])destQuote[k]=clone(sourceQuote[k]);
+ if(includeDesign){
+   Object.assign(result,rebaseThemes114(source,destination));
+   result.typography=clone(source.typography);result.identity=clone(source.identity);result.weight10=source.weight10;
+   // Old app-icon collections are not transferred. The in-app custom logo is.
+   for(const k of ['enabled','style','showAuthor','showSource'])destQuote[k]=sourceQuote[k];
+ }
+ result.quoteAppearance=quotePrefs058(destQuote);
+ result.safety=clone(destination.safety);
+ result.installed10=result.installed11=result.installed111=result.installed112=result.installed113=result.installed114=true;
+ result.themeCollection08=1;
+ result.schema=1;
+ return result;
+}
+const personalDrafts114=drafts=>{
+ const clean=safetyCleanAux({drafts}).drafts;
+ for(const k of ['theme','icon','identity'])delete clean[k];
+ return clean;
+};
+// Confirm the scope before performing any write. Both import paths use this dialog.
+function chooseRestore114(raw,drafts=null,local=false){
+ if(restoring06)return;
+ let preview;
+ try{preview=restoreData114(raw,false);}catch(e){toast(e.message||'Ungültiges Care-Backup.');return;}
+ const photos=preview.products.filter(p=>safeImg(p.image)).length;
+ const title=local?'Wiederherstellungspunkt öffnen?':'Backup wiederherstellen?';
+ openModal(`<div class="row between"><h2>${title}</h2>${ib('close','close-modal','Schließen')}</div>
+ <p class="small muted">${preview.products.length} Produkte · ${photos} Produktbilder · ${preview.purchases.length} Käufe</p>
+ <div class="restore-options114" role="group" aria-label="Wiederherstellungsumfang">
+ <label class="restore-option114"><input type="radio" name="restore-scope114" value="data" checked><span><strong>Nur persönliche Daten</strong><small>Produkte, Bilder, Routinen, Käufe, Tags und eigene Zitate. Deine aktuelle Gestaltung bleibt erhalten.</small></span></label>
+ <label class="restore-option114"><input type="radio" name="restore-scope114" value="design"><span><strong>Daten und persönliche Gestaltung</strong><small>Zusätzlich eigene Themes, Typografie, In-App-Logo und verfügbare Favoriten. Standard-Themes kommen aus dieser App-Version.</small></span></label>
+ </div>
+ <p class="small muted">Deine bestätigten Daten werden durch den Sicherungsstand ersetzt. Vorher wird ein lokaler Wiederherstellungspunkt angelegt. Aktuelle Entwürfe bleiben erhalten; persönliche Entwürfe aus dem Backup werden ergänzt.</p>
+ <div class="button-grid"><button type="button" class="btn secondary" data-act="close-modal">Abbrechen</button><button type="button" class="btn" id="confirm-yes">Wiederherstellen</button></div>`,closeModal,false);
+ $('#confirm-yes').onclick=async()=>{
+   if(restoring06)return;
+   try{
+     const takeDesign=$('input[name="restore-scope114"]:checked')?.value==='design';
+     const next=restoreData114(raw,takeDesign);
+     closeModal();
+     await restore06(next,local?'Vor lokaler Wiederherstellung':'Vor externem Import',drafts?personalDrafts114(drafts):null,local?'Wiederherstellungspunkt übernommen.':'Backup wiederhergestellt.');
+   }catch(e){toast(e.message||'Wiederherstellung nicht möglich.');}
+ };
+}
+const fileBefore114=selectFile;
+selectFile=function(kind){
+ if(kind!=='backup')return fileBefore114(kind);
+ const f=$('#file-input');f.value='';f.accept='.json,application/json';
+ f.onchange=async()=>{
+   if(!f.files?.[0])return;
+   try{
+     const file=f.files[0];if(file.size>100*1024*1024)throw Error('Backup ist größer als 100 MB.');
+     const v=JSON.parse(await file.text());
+     if(v.kind!=='care-backup'||!v.data||v.data.schema!==1)throw Error('Bitte ein gültiges Care-Backup auswählen.');
+     chooseRestore114(v.data,v.drafts,false);
+   }catch(e){toast(e.message||'Backup konnte nicht importiert werden.');}
+ };
+ f.click();
 };
 
 boot();
