@@ -15,7 +15,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
-const VERSION='1.1.8', DB='care-local-v1', STORE='state', KEY='care';
+const VERSION='1.1.9', DB='care-local-v1', STORE='state', KEY='care';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clone=x=>JSON.parse(JSON.stringify(x));
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1479,130 +1479,91 @@ const newMadoka116=ATMOS_DATA11.themes.find(t=>t.id==='atmos-madoka');
 FACTORY_HISTORY114.push(oldMadoka116);
 const upgradeBefore116=upgrade10;
 upgrade10=function(n){n=upgradeBefore116(n);n.themes=n.themes.map(t=>t.id===oldMadoka116.id&&t.original===oldMadoka116.original&&t.name===oldMadoka116.name&&t.mode===oldMadoka116.mode&&colorEquals114(t,oldMadoka116)?{...t,colors:clone(newMadoka116.colors)}:t);return n;};
-/* Option 05 / Revamp. Independently authored light sources for each original colorway.
-   No shared shade or masking layer: each radial light ends below the upper edge.
-   The solid first pixel of the base matches the native status-bar color. */
+/* care. 1.1.9 — Each atmosphere is composed by hand. The base direction,
+   depths, sources, shapes and fade lengths are intentional, not shared templates.
+   First visible pixels are always the exact same color as the native chrome hint. */
 const ADAPTIVE_ATMOSPHERES = {
-  'atmos-gintoki': {
-    top:'#2B4053', base:['#2B4053 0px','#2B4053 7px','#263A48 19%','#142330 62%','#172D3A 100%'],
-    lights:[['silver wind',84,21,79,18,'#A7C9E46B 0%,#A7C9E42B 42%,transparent 100%'],['blue mist',-9,48,74,42,'#7192B960 0%,#7192B925 50%,transparent 100%'],['upper silver',34,11,45,9,'#BCCAD22B 0%,transparent 100%'],['coastal blue',88,90,68,31,'#4A719D3D 0%,transparent 100%']]
-  },
-  'atmos-ichigo': {
-    top:'#2A191D',base:['#2A191D 0px','#2A191D 9px','#21171C 24%','#100E13 61%','#191218 100%'],
-    lights:[['ember',103,19,83,16,'#CC4B2D92 0%,#C5453329 53%,transparent 100%'],['crimson shadow',-12,46,74,42,'#9D163C60 0%,#9D163C2C 56%,transparent 100%'],['last flame',82,94,58,29,'#F783393B 0%,transparent 100%']]
-  },
-  'atmos-johan': {
-    top:'#47373A',base:['#47373A 0px','#47373A 7px','#453539 26%','#30272C 50%','#211C20 82%','#302429 100%'],
-    lights:[['porcelain reflection',104,29,101,26,'#C1A18B70 0%,#C1A18B25 61%,transparent 100%'],['rosewood',-5,57,77,43,'#6A394A60 0%,transparent 100%'],['soft warm echo',76,99,66,34,'#97725E32 0%,transparent 100%']]
-  },
-  'atmos-tenma': {
-    top:'#DDE4D9',base:['#DDE4D9 0px','#DDE4D9 6px','#DCE5D9 23%','#C1D0C6 63%','#B1C1B8 100%'],
-    lights:[['sun through fog',-9,17,88,15,'#F4E4C3B0 0%,#F4E4C34C 55%,transparent 100%'],['pale meadow',56,24,65,21,'#DCE7D9BE 0%,transparent 100%'],['mineral green',107,79,102,49,'#739D9680 0%,#739D9630 63%,transparent 100%']]
-  },
-  'atmos-kiritsugu': {
-    top:'#2D322D',base:['#2D322D 0px','#2D322D 9px','#292D26 27%','#151A17 68%','#1D2422 100%'],
-    lights:[['smoke',96,22,93,19,'#82907875 0%,#82907824 56%,transparent 100%'],['ash diagonal',20,39,76,29,'#A5AAA525 0%,transparent 100%'],['olive haze',-10,74,91,36,'#645F465C 0%,transparent 100%'],['cold air',97,97,62,28,'#5B70623A 0%,transparent 100%']]
-  },
-  'atmos-kyoya': {
-    top:'#2B3F29',base:['#2B3F29 0px','#2B3F29 7px','#263D27 23%','#0D2018 61%','#112B22 100%'],
-    lights:[['moss light',100,20,76,17,'#6F9B329F 0%,#6F9B3233 52%,transparent 100%'],['emerald wind',-7,44,90,40,'#29846078 0%,#29846026 61%,transparent 100%'],['gold-green',70,93,72,30,'#8CB14B40 0%,transparent 100%']]
-  },
-  'atmos-killua': {
-    top:'#49445F',base:['#49445F 0px','#49445F 7px','#45415D 25%','#302C43 62%','#38354B 100%'],
-    lights:[['iris twilight',-7,16,85,13,'#B5A7D966 0%,#B5A7D92B 51%,transparent 100%'],['quiet lavender',99,24,66,21,'#ABA7CC45 0%,transparent 100%'],['steel-blue dusk',101,70,94,46,'#6D8DA964 0%,#6D8DA922 57%,transparent 100%']]
-  },
-  'atmos-saber': {
-    top:'#E4EAF6',base:['#E4EAF6 0px','#E4EAF6 7px','#E7EFFC 22%','#D0DCF5 60%','#C5D1EF 100%'],
-    lights:[['royal gold',107,18,85,15,'#F6E1B3CC 0%,#F6E1B34A 58%,transparent 100%'],['pearl',13,17,73,14,'#FFFFFFAD 0%,transparent 100%'],['royal blue',-8,78,97,47,'#8DACE1AD 0%,#8DACE145 55%,transparent 100%'],['sky blue',96,89,61,24,'#A0B7E25C 0%,transparent 100%']]
-  },
-  'atmos-rei': {
-    top:'#303B50',base:['#303B50 0px','#303B50 7px','#303C51 26%','#1B2133 63%','#26243A 100%'],
-    lights:[['window rain',-14,24,102,21,'#7595CE83 0%,#7595CE30 57%,transparent 100%'],['warm window',106,31,76,23,'#D0A18B75 0%,#D0A18B22 55%,transparent 100%'],['violet evening',85,84,89,43,'#7A648264 0%,transparent 100%']]
-  },
-  'atmos-shiroyasha': {
-    top:'#E1E5E7',base:['#E1E5E7 0px','#E1E5E7 6px','#E7E9E8 31%','#EDF0EE 64%','#F1F0EB 100%'],
-    lights:[['ivory light',103,20,97,17,'#FDFCF8F0 0%,#FDFCF86A 45%,transparent 100%'],['silver fog',-9,44,98,40,'#AEBBC4B8 0%,#AEBBC450 59%,transparent 100%'],['faint wine echo',98,90,73,40,'#BA75813B 0%,transparent 100%']]
-  },
-  'atmos-arthur': {
-    top:'#49362C',base:['#49362C 0px','#49362C 6px','#483629 24%','#241D19 64%','#2B221D 100%'],
-    lights:[['copper horizon',106,23,96,20,'#BE7A4892 0%,#BE7A4833 58%,transparent 100%'],['worn leather',-12,60,95,44,'#84534176 0%,transparent 100%'],['dust sunlight',58,99,75,31,'#CBAA6C3D 0%,transparent 100%']]
-  },
-  'atmos-cloud': {
-    top:'#DEEAE9',base:['#DEEAE9 0px','#DEEAE9 7px','#E4F0EF 23%','#CCE0E4 62%','#C6DFD8 100%'],
-    lights:[['mako jade',-4,56,94,45,'#9CCFC0DD 0%,#9CCFC058 63%,transparent 100%'],['sky steel',102,25,82,22,'#B2C4E0DA 0%,#B2C4E04D 66%,transparent 100%'],['metal-white core',35,13,66,10,'#F5F9F9EF 0%,transparent 100%'],['aqua reflection',80,98,67,35,'#9CCFC08A 0%,transparent 100%']]
-  },
-  'atmos-jason': {
-    top:'#D8E5DB',base:['#D8E5DB 0px','#D8E5DB 7px','#D8E7DC 23%','#E3DEC6 58%','#EBD6B9 100%'],
-    lights:[['seafoam coast',106,21,108,18,'#9ACBD0F0 0%,#9ACBD068 58%,transparent 100%'],['seagrass',-13,58,91,43,'#A1AF8297 0%,#A1AF8247 52%,transparent 100%'],['sand sunlight',68,100,86,42,'#F9E7CBBE 0%,transparent 100%']]
-  },
-  'atmos-lucia': {
-    top:'#3C214B',base:['#3C214B 0px','#3C214B 7px','#2D1744 28%','#17172F 65%','#192D40 100%'],
-    lights:[['vice city neon pink',110,21,102,18,'#F33AAFCB 0%,#E4369B66 46%,transparent 100%'],['electric turquoise',-17,51,102,40,'#00BED49C 0%,#00BED444 55%,transparent 100%'],['purple nightlife',104,86,94,37,'#9F3CF094 0%,#9F3CF028 62%,transparent 100%'],['sunset on glass',7,13,58,10,'#FF97696C 0%,transparent 100%']]
-  },
-  'atmos-alabama': {
-    top:'#4A2635',base:['#4A2635 0px','#4A2635 7px','#4C1D30 26%','#27191F 64%','#2C1A23 100%'],
-    lights:[['crimson',104,23,93,20,'#A52248AC 0%,#A522483F 59%,transparent 100%'],['rose shadow',-12,44,83,36,'#8A4F5C66 0%,transparent 100%'],['cream reflection',63,98,67,30,'#E7B5B73A 0%,transparent 100%']]
-  },
-  'atmos-the-u': {
-    top:'#22453A',base:['#22453A 0px','#22453A 8px','#194638 28%','#112C25 62%','#1D392F 100%'],
-    lights:[['tropical orange',109,19,96,16,'#F08B3FAD 0%,#F08B3F41 55%,transparent 100%'],['campus green',-12,56,97,45,'#23985894 0%,#23985835 58%,transparent 100%'],['warm ivory',76,95,74,35,'#DABF8A55 0%,transparent 100%']]
-  },
-  'atmos-brighton': {
-    top:'#24528B',base:['#24528B 0px','#24528B 8px','#205294 25%','#122D57 66%','#153764 100%'],
-    lights:[['clear coastal sky',83,23,92,20,'#63B5F887 0%,#63B5F83C 55%,transparent 100%'],['blue sea',-13,64,100,45,'#287DBD90 0%,#287DBD31 60%,transparent 100%'],['silver coast',108,75,70,35,'#D7EDFA47 0%,transparent 100%']]
-  },
-  'atmos-syntax-day': {
-    top:'#DFE7E8',base:['#DFE7E8 0px','#DFE7E8 6px','#E6E6E2 27%','#D9E5E3 63%','#F3EDE2 100%'],
-    lights:[['slate',-9,19,101,16,'#A2BECFB7 0%,#A2BECF45 58%,transparent 100%'],['lavender syntax',105,34,91,31,'#C3ADDC99 0%,#C3ADDC33 60%,transparent 100%'],['amber paper',72,99,80,40,'#E6C58C77 0%,transparent 100%']]
-  },
-  'atmos-monokai': {
-    top:'#373C30',base:['#373C30 0px','#373C30 7px','#3A4030 22%','#272822 63%','#30342A 100%'],
-    lights:[['syntax green',103,22,84,19,'#A6D7496A 0%,#A6D74928 56%,transparent 100%'],['magenta token',-15,50,82,37,'#AD41636B 0%,transparent 100%'],['gold token',77,97,70,28,'#D9C6673F 0%,transparent 100%']]
-  },
-  'atmos-hell': {
-    top:'#2B1132',base:['#2B1132 0px','#2B1132 8px','#311237 30%','#3B123D 61%','#631A44 100%'],
-    lights:[['plum smoke',2,27,84,23,'#7B215E75 0%,#7B215E28 50%,transparent 100%'],['rising ember',104,66,94,49,'#E96543DF 0%,#A82C68B0 29%,#A82C6838 68%,transparent 100%'],['burning horizon',32,91,87,41,'#A82C6896 0%,#7B215E42 62%,transparent 100%']]
-  },
-  'atmos-paradise': {
-    top:'#F6D4D7',base:['#F6D4D7 0px','#F6D4D7 6px','#F6CFD6 25%','#FFF0E8 56%','#D8BDE3 100%'],
-    lights:[['golden flower light',102,18,99,15,'#FFDC9DFA 0%,#F4BFA6B3 35%,#F4BFA64A 60%,transparent 100%'],['orchid',-7,61,100,48,'#CC9ED5D6 0%,#CC9ED55E 59%,transparent 100%'],['coral blooms',97,88,89,43,'#E98992C0 0%,#E989923D 62%,transparent 100%'],['pink petals',9,15,57,12,'#F3BBCB94 0%,transparent 100%']]
-  },
-  'atmos-bakemonogatari': {
-    top:'#302126',base:['#302126 0px','#302126 8px','#2D2024 26%','#17171A 65%','#24232A 100%'],
-    lights:[['zinnober cut',111,22,87,19,'#A52635C5 0%,#A526354D 51%,transparent 100%'],['graphite',-25,67,97,43,'#50525E98 0%,#50525E38 52%,transparent 100%'],['old gold',89,100,73,36,'#A880416D 0%,transparent 100%']]
-  },
-  'atmos-madoka': {
-    top:'#ECD5E4',base:['#ECD5E4 0px','#ECD5E4 6px','#F1DDE9 25%','#F3E4ED 61%','#F5EBDD 100%'],
-    lights:[['pink starlight',100,20,100,17,'#F5C2D9DF 0%,#F5C2D962 56%,transparent 100%'],['lavender',-12,61,102,49,'#C9B6E3B8 0%,#C9B6E357 63%,transparent 100%'],['warm pearl',101,92,86,41,'#F5C99EAB 0%,#F5C99E40 61%,transparent 100%'],['moonstone',0,13,62,10,'#FFF1F6CF 0%,transparent 100%']]
-  }
+ 'atmos-gintoki':{top:'#2B4053',cap:16,angle:145,base:['#2B4053 0%','#1C303E 37%','#152633 71%','#314D63 100%'],lights:[
+  ['silver rain',15,29,43,66,'#B3CDD75E 0%,#8EAFC731 32%,transparent 100%'],['blue reflection',106,89,85,24,'#608DB15D 0%,transparent 100%']]},
+ 'atmos-ichigo':{top:'#2A191D',cap:13,angle:22,base:['#100F14 0%','#21171C 48%','#321B22 100%'],lights:[
+  ['burning horizon',97,103,87,54,'#E676397C 0%,#C349303D 38%,transparent 100%'],['red afterimage',-7,37,48,29,'#9D163C82 0%,#71162D22 63%,transparent 100%']]},
+ 'atmos-johan':{top:'#47373A',cap:23,angle:165,base:['#48383B 0%','#34292D 43%','#231F23 76%','#2D2628 100%'],lights:[
+  ['dim porcelain',82,42,87,51,'#BA9D8261 0%,#AF8B7624 49%,transparent 100%']]},
+ 'atmos-tenma':{top:'#DDE4D9',cap:18,angle:112,base:['#D1DED6 0%','#EDF0E0 43%','#BBCDC4 100%'],lights:[
+  ['morning window',29,32,86,37,'#FFF1D6D9 0%,#F2EBD996 38%,transparent 100%'],['green mineral',8,104,75,47,'#739D9688 0%,transparent 100%']]},
+ 'atmos-kiritsugu':{top:'#2D322D',cap:15,angle:137,base:['#33372F 0%','#1F241F 34%','#131917 70%','#252B29 100%'],lights:[
+  ['long smoke veil',17,12,53,92,'#A7A99A49 0%,#808B7640 30%,transparent 100%'],['ash bank',112,63,105,24,'#8C82614F 0%,#64634E2C 42%,transparent 100%']]},
+ 'atmos-kyoya':{top:'#2B3F29',cap:13,angle:154,base:['#2B3F29 0%','#133A29 42%','#11291F 70%','#213A20 100%'],lights:[
+  ['canopy',93,9,65,41,'#8FB54687 0%,#719F3A38 43%,transparent 100%'],['emerald wind',-11,72,65,54,'#29846078 0%,#29846020 60%,transparent 100%']]},
+ 'atmos-killua':{top:'#49445F',cap:17,angle:110,base:['#3C3A56 0%','#4A465F 32%','#333B54 70%','#302D41 100%'],lights:[
+  ['electric mist',97,5,45,91,'#B5A7D956 0%,#839EC856 35%,transparent 100%'],['quiet violet',-4,83,60,37,'#9E8BB84F 0%,transparent 100%']]},
+ 'atmos-saber':{top:'#E4EAF6',cap:12,angle:156,base:['#F0F5FE 0%','#DDE8FB 36%','#C9D7F1 75%','#BAC9EA 100%'],lights:[
+  ['royal daylight',91,4,91,36,'#FFE9BFD9 0%,#FFF0D281 46%,transparent 100%'],['blue silk',-5,83,66,59,'#85A5D7A6 0%,#9FBBE650 45%,transparent 100%']]},
+ 'atmos-rei':{top:'#303B50',cap:20,angle:172,base:['#354458 0%','#293247 36%','#20263A 64%','#2C293E 100%'],lights:[
+  ['rainy window',-12,31,86,49,'#7595CE78 0%,#7595CE31 55%,transparent 100%'],['distant lamplight',74,63,54,23,'#D6A28D77 0%,#CC9D8330 54%,transparent 100%'],['violet evening',37,107,94,31,'#8F71934E 0%,transparent 100%']]},
+ 'atmos-shiroyasha':{top:'#E1E5E7',cap:18,angle:101,base:['#D7DFE3 0%','#E8EBE9 51%','#F7F2EC 100%'],lights:[
+  ['silver veil',3,20,44,91,'#A6B6C5A3 0%,#B5C4CD49 55%,transparent 100%'],['snow light',78,44,60,67,'#FFFDF9E0 0%,#FDFCF867 52%,transparent 100%'],['faint wine',99,105,47,24,'#BA758122 0%,transparent 100%']]},
+ 'atmos-arthur':{top:'#49362C',cap:12,angle:175,base:['#523927 0%','#3C2B22 44%','#211B18 85%','#271F1B 100%'],lights:[
+  ['dusty horizon',10,35,110,24,'#D193597F 0%,#AC6C4236 51%,transparent 100%'],['leather shadow',105,82,89,37,'#8951416B 0%,transparent 100%']]},
+ 'atmos-cloud':{top:'#DEEAE9',cap:14,angle:133,base:['#EBF2F1 0%','#D6E6E7 40%','#C2E0D9 76%','#C6D9E5 100%'],lights:[
+  ['mako core',70,75,70,42,'#71C4B2D1 0%,#91D4C191 32%,transparent 100%'],['steel sky',-4,12,61,55,'#A8BBD9AF 0%,#B8C6E34B 55%,transparent 100%'],['silver reflection',99,31,55,49,'#F9FCFAAF 0%,transparent 100%']]},
+ 'atmos-jason':{top:'#D8E5DB',cap:19,angle:202,base:['#C2DFDA 0%','#D3E5D9 38%','#E6DFC3 69%','#F2D8B9 100%'],lights:[
+  ['florida sun',-14,13,87,51,'#F8EBD0E0 0%,#F8EBD06C 53%,transparent 100%'],['shore breeze',103,51,60,65,'#8AC8C8BA 0%,#A2D3C84C 46%,transparent 100%'],['dune grass',4,89,76,23,'#B6BC8B8C 0%,transparent 100%']]},
+ 'atmos-lucia':{top:'#3C214B',cap:12,angle:119,base:['#372047 0%','#231A3A 37%','#15293A 72%','#302043 100%'],lights:[
+  ['neon magenta',103,43,51,54,'#F33AAFC2 0%,#D7258E62 34%,transparent 100%'],['cyan neon',-6,29,49,28,'#00BED49F 0%,#00BED43D 40%,transparent 100%'],['violet reflection',-12,102,108,44,'#9F3CF0AD 0%,#9F3CF03B 55%,transparent 100%'],['sodium glint',98,93,35,16,'#FF97696C 0%,transparent 100%']]},
+ 'atmos-alabama':{top:'#4A2635',cap:20,angle:159,base:['#5C2037 0%','#431C2C 30%','#27191F 69%','#38262B 100%'],lights:[
+  ['crimson field',19,37,95,51,'#A522488D 0%,#A5224829 58%,transparent 100%'],['ivory warm edge',104,96,59,31,'#E7B5B746 0%,transparent 100%']]},
+ 'atmos-the-u':{top:'#22453A',cap:17,angle:117,base:['#163C2C 0%','#23543B 35%','#163A2C 69%','#122D27 100%'],lights:[
+  ['orange sunset',100,96,74,50,'#F08B3FBC 0%,#D9813B48 44%,transparent 100%'],['campus greens',11,14,63,63,'#239858A7 0%,#23985836 48%,transparent 100%']]},
+ 'atmos-brighton':{top:'#24528B',cap:14,angle:183,base:['#2C5D97 0%','#2465A4 26%','#174575 64%','#142E57 100%'],lights:[
+  ['coastal sky',38,10,106,38,'#8ACCF76E 0%,#6DB5E539 48%,transparent 100%'],['sunlit water',94,54,70,23,'#A2E3F854 0%,#62B6DB36 46%,transparent 100%']]},
+ 'atmos-syntax-day':{top:'#DFE7E8',cap:21,angle:147,base:['#E0E7E8 0%','#E7EAE5 46%','#F4EEE2 100%'],lights:[
+  ['paper illumination',46,12,80,74,'#F9FAF4A8 0%,transparent 100%'],['syntax lavender',103,57,51,50,'#C3ADDC8A 0%,#C3ADDC29 60%,transparent 100%'],['ink blue',-8,90,54,35,'#9EBDCB8C 0%,transparent 100%']]},
+ 'atmos-monokai':{top:'#373C30',cap:15,angle:105,base:['#33392B 0%','#292C24 46%','#272822 74%','#363531 100%'],lights:[
+  ['olive syntax',4,20,57,43,'#A6D74958 0%,transparent 100%'],['magenta token',95,77,57,27,'#AD416372 0%,#AD41631C 63%,transparent 100%'],['gold token',15,106,67,24,'#D9C6673F 0%,transparent 100%']]},
+ 'atmos-hell':{top:'#2B1132',cap:14,angle:25,base:['#631A44 0%','#38133B 51%','#25132F 100%'],lights:[
+  ['rising flame',62,104,93,69,'#EE7346DA 0%,#C6466999 30%,#A82C6844 59%,transparent 100%'],['smoke',-12,28,67,52,'#7B215E75 0%,transparent 100%']]},
+ 'atmos-paradise':{top:'#F6D4D7',cap:12,angle:128,base:['#FCE6DB 0%','#F6D5DD 35%','#E6C7E4 70%','#F7D6BF 100%'],lights:[
+  ['golden bloom',99,8,66,49,'#FFE3A7ED 0%,#F4BFA68F 35%,transparent 100%'],['coral petal',8,48,72,27,'#F498A4B5 0%,#F3BBCB44 55%,transparent 100%'],['orchid shade',1,102,60,55,'#BE95D4D1 0%,#CC9ED565 44%,transparent 100%'],['peach blossom',95,78,67,37,'#FFCFB4C7 0%,transparent 100%'],['pearl light',54,46,24,28,'#FFF6DB82 0%,transparent 100%']]},
+ 'atmos-bakemonogatari':{top:'#302126',cap:14,angle:126,base:['#331F27 0%','#24212A 39%','#17171B 75%','#302923 100%'],lights:[
+  ['red graphic edge',-5,22,32,90,'#A52635A1 0%,#A5263535 52%,transparent 100%'],['old gold',99,60,68,31,'#A880416D 0%,transparent 100%'],['graphite',73,100,75,34,'#50525E78 0%,transparent 100%']]},
+ 'atmos-madoka':{top:'#ECD5E4',cap:19,angle:155,base:['#F0D8E8 0%','#F7E5F0 38%','#E3D8ED 68%','#F5EBDD 100%'],lights:[
+  ['wish star',53,30,70,37,'#FFF4F4ED 0%,#FBE0ECA1 36%,transparent 100%'],['pink reflection',101,58,63,53,'#EBADC5B8 0%,#F5C2D961 55%,transparent 100%'],['lavender dawn',-8,87,71,41,'#C9B6E3B8 0%,transparent 100%']]}
 };
-function adaptiveWallpaper(id) {
-  const a=ADAPTIVE_ATMOSPHERES[id];
-  if(!a)throw new Error('Unbekanntes Theme: '+id);
-  return [...a.lights.map(([,x,y,rx,ry,stops])=>`radial-gradient(ellipse ${rx}% ${ry}% at ${x}% ${y}%,${stops})`),`linear-gradient(180deg,${a.base.join(',')})`].join(',');
+// A short color-true cap, independently tuned for each composition. It fades
+// into the artwork rather than pushing all light sources down the screen.
+function edgeCap119(top,depth){return `linear-gradient(180deg,${top} 0%,${top} 0.8%,${rgba11(top,.94)} ${depth*.20}%,${rgba11(top,.63)} ${depth*.52}%,${rgba11(top,.20)} ${depth*.82}%,${rgba11(top,0)} ${depth}%)`;}
+function adaptiveWallpaper(id){
+ const a=ADAPTIVE_ATMOSPHERES[id];
+ if(!a)throw Error('Unbekanntes Theme: '+id);
+ return [edgeCap119(a.top,a.cap),...a.lights.map(([,x,y,rx,ry,stops])=>`radial-gradient(ellipse ${rx}% ${ry}% at ${x}% ${y}%,${stops})`),`linear-gradient(${a.angle}deg,${a.base.join(',')})`].join(',');
 }
-
-// care. 1.1.7 — Option 05, native automatic status color, independent fixed wallpaper.
-// Factory geometry is release-owned; an edited background/surface/accent switches
-// to an adaptive wallpaper generated from the user's own palette.
-function adaptiveProfile117(t) {
+// Unique deterministic geometry for personal palettes, without a shared
+// "top right / lower left" pattern, and without changes to backup data.
+function customWallpaper119(t){
+ const c=t.colors,dark=t.mode==='dark'||!t.mode&&darkish(c.bg);
+ let seed=2166136261;for(const ch of [t.id||'',c.bg,c.surface,c.accent].join('|'))seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;
+ function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+ const n=1+Math.floor(rand()*3),angle=Math.round(rand()*360),source=[c.accent,c.surface,mix(c.bg,c.accent,.35)],layers=[];
+ for(let i=0;i<n;i++){
+  const x=Math.round(rand()*128-14),y=Math.round(rand()*95+13),rx=Math.round(rand()*60+42),ry=Math.round(rand()*49+27),alpha=i===0?(dark?.28:.19):(dark?.25:.30);
+  layers.push(`radial-gradient(ellipse ${rx}% ${ry}% at ${x}% ${y}%,${rgba11(source[i],alpha)} 0%,${rgba11(source[i],alpha*.36)} 48%,${rgba11(source[i],0)} 100%)`);
+ }
+ return [edgeCap119(c.bg,14+Math.round(rand()*9)),...layers,`linear-gradient(${angle}deg,${c.bg},${mix(c.bg,c.surface,.38)})`].join(',');
+}
+function adaptiveProfile117(t){
  const c=t.colors,f=ATMOS_DATA11.themes.find(x=>x.id===(t.original||t.id));
  const exact=f&&f.mode===t.mode&&['bg','surface','accent'].every(k=>String(c[k]).toUpperCase()===String(f.colors[k]).toUpperCase());
  if(exact&&ADAPTIVE_ATMOSPHERES[f.id])return {top:ADAPTIVE_ATMOSPHERES[f.id].top,wall:adaptiveWallpaper(f.id)};
- const dark=t.mode==='dark'||!t.mode&&darkish(c.bg),top=c.bg;
- const wall=[
-  'radial-gradient(ellipse 85% 24% at 92% 27%,'+rgba11(c.accent,dark?.21:.12)+' 0%,transparent 100%)',
-  'radial-gradient(ellipse 79% 45% at 3% 78%,'+rgba11(c.surface,dark?.50:.46)+' 0%,transparent 100%)',
-  'linear-gradient(180deg,'+top+' 0px,'+top+' 7px,'+c.bg+' 25%,'+mix(c.bg,c.surface,.35)+' 100%)'
- ].join(',');
- return {top,wall};
+ return {top:c.bg,wall:customWallpaper119(t)};
 }
+
 const profileBefore117=profile11;
 profile11=function(t){const p=profileBefore117(t),a=adaptiveProfile117(t);return {...p,'atmos-wall11':a.wall,'atmos-top117':a.top};};
 // Keep the single fixed wallpaper mounted; an immediate theme switch avoids
 // mismatching the old wallpaper and the new native status color during a fade.
 const applyBefore117=applyTheme;
-// care. 1.1.8 — 06C, early status color with no competing manifest theme_color.
+// care. 1.1.9 — 06C, early status color with no competing manifest theme_color.
 const START_COLOR_KEY118='care.status.start.v1';
 function startColor118(t){
  if(!t||!t.colors)return null;
@@ -1619,17 +1580,66 @@ function rememberStartColor118(active){
  const saved={v:1,mode:a.mode,active,light:pick(a.light,'light'),dark:pick(a.dark,'dark')};
  try{const json=JSON.stringify(saved);if(localStorage.getItem(START_COLOR_KEY118)!==json)localStorage.setItem(START_COLOR_KEY118,json);}catch(e){}
 }
+// A Web App may cache its native status tint until process relaunch. DOM
+// metadata cannot read or guarantee a change to that native UI. Live mode
+// requests the new tint; the optional iOS bridge matches the launch tint
+// deliberately while still changing the entire in-app palette instantly.
+const STATUS_STYLE119='care.status.style.v1';
+let statusStyle119='live',statusRequest119=null,statusRaf119=0;
+try{if(localStorage.getItem(STATUS_STYLE119)==='bridge')statusStyle119='bridge';}catch(e){}
+const iosStandalone119=()=>!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+function installStatusMeta119(top,mode,force=false){
+ const root=document.documentElement;
+ root.style.backgroundColor=top;
+ root.style.colorScheme=mode;
+ const meta=$('meta[name=theme-color]');
+ // Replace the node on a changed value: separate from just mutating content,
+ // to request a new chrome tint in engines that observe metadata insertion.
+ if(!meta||meta.content!==top||force){
+  const fresh=document.createElement('meta');fresh.name='theme-color';fresh.content=top;
+  if(meta)meta.replaceWith(fresh);else document.head.append(fresh);
+ }
+}
+function refreshStatus119(force=false){if(!statusRequest119)return;installStatusMeta119(statusRequest119.top,statusRequest119.mode,force);}
 applyTheme=function(){
  applyBefore117();
  const t=current(),active=startColor118(t),root=document.documentElement;
  if(!active)return;
- root.style.setProperty('--atmos-top117',active.top);
- // Match the exact working 06C diagnostic: an explicit root background
- // and color scheme, not just a stylesheet fallback or a meta declaration.
- root.style.backgroundColor=active.top;
- root.style.colorScheme=active.mode;
- const meta=$('meta[name=theme-color]');if(meta.content!==active.top)meta.content=active.top;
+ const launch=window.__careStatusLaunch119;
+ const bridged=statusStyle119==='bridge'&&iosStandalone119()&&launch&&hexOK(launch.top);
+ const chrome=bridged?launch:active;
+ const previous=statusRequest119;statusRequest119=chrome;
+ const natural=profile11(t)['atmos-wall11'];
+ const wall=bridged&&chrome.top!==active.top?edgeCap119(chrome.top,19)+','+natural:natural;
+ root.style.setProperty('--atmos-top117',chrome.top);
+ root.style.setProperty('--atmos-render-wall119',wall);
+ // Use the active theme's input control scheme even in session-bridge mode.
+ document.body.style.colorScheme=active.mode;
+ paintWall11(wall);
+ const changed=!previous||previous.top!==chrome.top||previous.mode!==chrome.mode;
+ refreshStatus119(changed);
+ if(changed){cancelAnimationFrame(statusRaf119);statusRaf119=requestAnimationFrame(()=>refreshStatus119());}
+ // Persist the ACTUAL selection, never the temporary bridge color, for launch.
  rememberStartColor118(active);
 };
+addEventListener('pageshow',()=>refreshStatus119(true));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshStatus119(true);});
+// An exact duplicate of the fixed wallpaper fades over scrolled content only.
+// This creates no gray overlay, no layout change and no pointer interception.
+let fadePending119=false;
+function scrollFade119(){
+ if(fadePending119)return;fadePending119=true;
+ requestAnimationFrame(()=>{fadePending119=false;const el=$('#scroll-fade119');if(el)el.style.opacity=String(Math.min(1,Math.max(0,scrollY/32)));});
+}
+addEventListener('scroll',scrollFade119,{passive:true});addEventListener('resize',scrollFade119,{passive:true});
+const renderBefore119=render;render=function(){renderBefore119();scrollFade119();};
+// Device-specific fallback stays local; it is not included in exported design/data.
+const designBefore119=designPage;
+designPage=function(){
+ const h=designBefore119();if(!iosStandalone119())return h;
+ const status=`<details class="status-style119"><summary>Statusleiste (iOS) ${I('chevron','chev')}</summary><div class="details-body stack"><div class="field"><label for="status-style119">Farbverhalten</label><select id="status-style119"><option value="live" ${statusStyle119==='live'?'selected':''}>Live-Farbe</option><option value="bridge" ${statusStyle119==='bridge'?'selected':''}>Nahtloser Übergang</option></select></div><p class="muted small">Live-Farbe folgt dem Theme, soweit iOS die Statusleiste aktualisiert. Nahtloser Übergang gleicht bei festgehaltener iOS-Farbe den App-Hintergrund bis zum nächsten App-Start an.</p></div></details>`;
+ return h.replace('</section>','</section>'+status);
+};
+document.addEventListener('change',e=>{if(e.target.id!=='status-style119')return;statusStyle119=e.target.value==='bridge'?'bridge':'live';try{localStorage.setItem(STATUS_STYLE119,statusStyle119);}catch(e){}applyTheme();scrollFade119();});
 
 boot();

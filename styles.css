@@ -461,3 +461,18 @@ html[data-atmos11] body {
  background-repeat:no-repeat;
  will-change:auto;
 }
+
+/* care. 1.1.9 — same fixed artwork underneath the scrolled content, with a
+   short soft edge. It does not cover an opaque OS status bar; it blends the
+   webpage's own edge using its exact colors, not a gray/black blur. */
+#scroll-fade119 {
+ position:fixed;inset:0;pointer-events:none;z-index:8;opacity:0;
+ background-color:var(--atmos-top117,var(--bg));
+ background-image:var(--atmos-render-wall119,var(--atmos-wall11));
+ background-size:100% 100%;background-position:top center;background-repeat:no-repeat;
+ -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(env(safe-area-inset-top,0px) + 3px),rgba(0,0,0,.76) calc(env(safe-area-inset-top,0px) + 12px),rgba(0,0,0,.28) calc(env(safe-area-inset-top,0px) + 31px),transparent calc(env(safe-area-inset-top,0px) + 54px));
+ mask-image:linear-gradient(to bottom,#000 0,#000 calc(env(safe-area-inset-top,0px) + 3px),rgba(0,0,0,.76) calc(env(safe-area-inset-top,0px) + 12px),rgba(0,0,0,.28) calc(env(safe-area-inset-top,0px) + 31px),transparent calc(env(safe-area-inset-top,0px) + 54px));
+}
+.status-style119{background:var(--atmos-panel);border-color:var(--atmos-card-edge)}
+.status-style119 .details-body{white-space:normal;line-height:1.45}
+.status-style119 p{margin:0}
