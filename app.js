@@ -15,7 +15,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
-const VERSION='1.1.9', DB='care-local-v1', STORE='state', KEY='care';
+const VERSION='1.1.10', DB='care-local-v1', STORE='state', KEY='care';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clone=x=>JSON.parse(JSON.stringify(x));
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1479,7 +1479,7 @@ const newMadoka116=ATMOS_DATA11.themes.find(t=>t.id==='atmos-madoka');
 FACTORY_HISTORY114.push(oldMadoka116);
 const upgradeBefore116=upgrade10;
 upgrade10=function(n){n=upgradeBefore116(n);n.themes=n.themes.map(t=>t.id===oldMadoka116.id&&t.original===oldMadoka116.original&&t.name===oldMadoka116.name&&t.mode===oldMadoka116.mode&&colorEquals114(t,oldMadoka116)?{...t,colors:clone(newMadoka116.colors)}:t);return n;};
-/* care. 1.1.9 — Each atmosphere is composed by hand. The base direction,
+/* care. 1.1.10 — Each atmosphere is composed by hand. The base direction,
    depths, sources, shapes and fade lengths are intentional, not shared templates.
    First visible pixels are always the exact same color as the native chrome hint. */
 const ADAPTIVE_ATMOSPHERES = {
@@ -1563,7 +1563,7 @@ profile11=function(t){const p=profileBefore117(t),a=adaptiveProfile117(t);return
 // Keep the single fixed wallpaper mounted; an immediate theme switch avoids
 // mismatching the old wallpaper and the new native status color during a fade.
 const applyBefore117=applyTheme;
-// care. 1.1.9 — 06C, early status color with no competing manifest theme_color.
+// care. 1.1.10 — 06C, early status color with no competing manifest theme_color.
 const START_COLOR_KEY118='care.status.start.v1';
 function startColor118(t){
  if(!t||!t.colors)return null;
@@ -1580,50 +1580,74 @@ function rememberStartColor118(active){
  const saved={v:1,mode:a.mode,active,light:pick(a.light,'light'),dark:pick(a.dark,'dark')};
  try{const json=JSON.stringify(saved);if(localStorage.getItem(START_COLOR_KEY118)!==json)localStorage.setItem(START_COLOR_KEY118,json);}catch(e){}
 }
-// A Web App may cache its native status tint until process relaunch. DOM
-// metadata cannot read or guarantee a change to that native UI. Live mode
-// requests the new tint; the optional iOS bridge matches the launch tint
-// deliberately while still changing the entire in-app palette instantly.
-const STATUS_STYLE119='care.status.style.v1';
-let statusStyle119='live',statusRequest119=null,statusRaf119=0;
-try{if(localStorage.getItem(STATUS_STYLE119)==='bridge')statusStyle119='bridge';}catch(e){}
-const iosStandalone119=()=>!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
-function installStatusMeta119(top,mode,force=false){
+// care. 1.1.10 — request WebKit edge-color sampling on an actual theme change.
+// A fixed, full-width opaque 16 CSS px sample is mounted for two paint frames.
+// This is an independently implemented adaptation of the device-tested approach
+// described in Open WebUI issues/PRs 35998, 36024, 36026, 36455 and WebKit 325807.
+// Native status pixels are not readable from JS; no guarantee on other OS builds.
+// The previous session-bridge option is retired. Never pin a previous palette.
+try{localStorage.removeItem('care.status.style.v1');}catch(e){}
+let statusRequest120=null,statusFrame120=0,statusCleanup120=0,statusSample120=null;
+const iosDevice120=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function installStatusMeta120(top,mode){
  const root=document.documentElement;
  root.style.backgroundColor=top;
  root.style.colorScheme=mode;
  const meta=$('meta[name=theme-color]');
- // Replace the node on a changed value: separate from just mutating content,
- // to request a new chrome tint in engines that observe metadata insertion.
- if(!meta||meta.content!==top||force){
-  const fresh=document.createElement('meta');fresh.name='theme-color';fresh.content=top;
-  if(meta)meta.replaceWith(fresh);else document.head.append(fresh);
- }
+ if(meta){if(meta.content!==top)meta.content=top;}
+ else{const fresh=document.createElement('meta');fresh.name='theme-color';fresh.content=top;document.head.append(fresh);}
 }
-function refreshStatus119(force=false){if(!statusRequest119)return;installStatusMeta119(statusRequest119.top,statusRequest119.mode,force);}
+function clearStatusSample120(){
+ if(statusFrame120)cancelAnimationFrame(statusFrame120);
+ if(statusCleanup120)cancelAnimationFrame(statusCleanup120);
+ statusFrame120=statusCleanup120=0;
+ if(statusSample120){statusSample120.remove();statusSample120=null;}
+}
+function requestStatusSample120(){
+ // Only one sample per frame, even when a color picker fires many events.
+ // Do not sample hidden views; a visibility event will request the latest color.
+ if(!iosDevice120()||!statusRequest120||!document.body||document.hidden)return;
+ clearStatusSample120();
+ statusFrame120=requestAnimationFrame(()=>{
+  statusFrame120=0;
+  if(document.hidden||!statusRequest120)return;
+  const sample=document.createElement('div');
+  sample.className='status-sample120';
+  sample.setAttribute('aria-hidden','true');
+  // The actual top of this theme's wallpaper, NOT its base palette color.
+  sample.style.backgroundColor=statusRequest120.top;
+  document.body.appendChild(sample);statusSample120=sample;
+  statusCleanup120=requestAnimationFrame(()=>{
+   statusCleanup120=requestAnimationFrame(()=>{
+    statusCleanup120=0;sample.remove();if(statusSample120===sample)statusSample120=null;
+   });
+  });
+ });
+}
+function refreshStatus120(){
+ if(!statusRequest120)return;
+ installStatusMeta120(statusRequest120.top,statusRequest120.mode);
+ requestStatusSample120();
+}
 applyTheme=function(){
  applyBefore117();
  const t=current(),active=startColor118(t),root=document.documentElement;
  if(!active)return;
- const launch=window.__careStatusLaunch119;
- const bridged=statusStyle119==='bridge'&&iosStandalone119()&&launch&&hexOK(launch.top);
- const chrome=bridged?launch:active;
- const previous=statusRequest119;statusRequest119=chrome;
+ const previous=statusRequest120;statusRequest120=active;
  const natural=profile11(t)['atmos-wall11'];
- const wall=bridged&&chrome.top!==active.top?edgeCap119(chrome.top,19)+','+natural:natural;
- root.style.setProperty('--atmos-top117',chrome.top);
- root.style.setProperty('--atmos-render-wall119',wall);
- // Use the active theme's input control scheme even in session-bridge mode.
+ root.style.setProperty('--atmos-top117',active.top);
+ root.style.setProperty('--atmos-render-wall119',natural);
  document.body.style.colorScheme=active.mode;
- paintWall11(wall);
- const changed=!previous||previous.top!==chrome.top||previous.mode!==chrome.mode;
- refreshStatus119(changed);
- if(changed){cancelAnimationFrame(statusRaf119);statusRaf119=requestAnimationFrame(()=>refreshStatus119());}
- // Persist the ACTUAL selection, never the temporary bridge color, for launch.
+ paintWall11(natural);
+ installStatusMeta120(active.top,active.mode);
  rememberStartColor118(active);
+ const changed=!previous||previous.top!==active.top||previous.mode!==active.mode;
+ if(changed)requestStatusSample120();
 };
-addEventListener('pageshow',()=>refreshStatus119(true));
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshStatus119(true);});
+addEventListener('pageshow',refreshStatus120);
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible')refreshStatus120();else clearStatusSample120();
+});
 // An exact duplicate of the fixed wallpaper fades over scrolled content only.
 // This creates no gray overlay, no layout change and no pointer interception.
 let fadePending119=false;
@@ -1633,13 +1657,5 @@ function scrollFade119(){
 }
 addEventListener('scroll',scrollFade119,{passive:true});addEventListener('resize',scrollFade119,{passive:true});
 const renderBefore119=render;render=function(){renderBefore119();scrollFade119();};
-// Device-specific fallback stays local; it is not included in exported design/data.
-const designBefore119=designPage;
-designPage=function(){
- const h=designBefore119();if(!iosStandalone119())return h;
- const status=`<details class="status-style119"><summary>Statusleiste (iOS) ${I('chevron','chev')}</summary><div class="details-body stack"><div class="field"><label for="status-style119">Farbverhalten</label><select id="status-style119"><option value="live" ${statusStyle119==='live'?'selected':''}>Live-Farbe</option><option value="bridge" ${statusStyle119==='bridge'?'selected':''}>Nahtloser Übergang</option></select></div><p class="muted small">Live-Farbe folgt dem Theme, soweit iOS die Statusleiste aktualisiert. Nahtloser Übergang gleicht bei festgehaltener iOS-Farbe den App-Hintergrund bis zum nächsten App-Start an.</p></div></details>`;
- return h.replace('</section>','</section>'+status);
-};
-document.addEventListener('change',e=>{if(e.target.id!=='status-style119')return;statusStyle119=e.target.value==='bridge'?'bridge':'live';try{localStorage.setItem(STATUS_STYLE119,statusStyle119);}catch(e){}applyTheme();scrollFade119();});
 
 boot();
