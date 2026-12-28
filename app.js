@@ -15,7 +15,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
-const VERSION='1.1.7', DB='care-local-v1', STORE='state', KEY='care';
+const VERSION='1.1.8', DB='care-local-v1', STORE='state', KEY='care';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clone=x=>JSON.parse(JSON.stringify(x));
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1602,11 +1602,34 @@ profile11=function(t){const p=profileBefore117(t),a=adaptiveProfile117(t);return
 // Keep the single fixed wallpaper mounted; an immediate theme switch avoids
 // mismatching the old wallpaper and the new native status color during a fade.
 const applyBefore117=applyTheme;
+// care. 1.1.8 — 06C, early status color with no competing manifest theme_color.
+const START_COLOR_KEY118='care.status.start.v1';
+function startColor118(t){
+ if(!t||!t.colors)return null;
+ const top=adaptiveProfile117(t).top;
+ if(!hexOK(top))return null;
+ return {top:top.toUpperCase(),mode:t.mode==='dark'?'dark':t.mode==='light'?'light':darkish(t.colors.bg)?'dark':'light'};
+}
+function rememberStartColor118(active){
+ // A small disposable appearance hint, never a backup or source of personal data.
+ // Preserve both assigned colors so automatic mode can pick the new system
+ // appearance before the database opens, even if it changed while closed.
+ const a=state.appearance,byId=k=>state.themes.find(t=>t.id===k);
+ const pick=(k,m)=>{const p=startColor118(byId(k));return p?.mode===m?p:null;};
+ const saved={v:1,mode:a.mode,active,light:pick(a.light,'light'),dark:pick(a.dark,'dark')};
+ try{const json=JSON.stringify(saved);if(localStorage.getItem(START_COLOR_KEY118)!==json)localStorage.setItem(START_COLOR_KEY118,json);}catch(e){}
+}
 applyTheme=function(){
  applyBefore117();
- const t=current(),top=adaptiveProfile117(t).top;
- document.documentElement.style.setProperty('--atmos-top117',top);
- const meta=$('meta[name=theme-color]');if(meta.content!==top)meta.content=top;
+ const t=current(),active=startColor118(t),root=document.documentElement;
+ if(!active)return;
+ root.style.setProperty('--atmos-top117',active.top);
+ // Match the exact working 06C diagnostic: an explicit root background
+ // and color scheme, not just a stylesheet fallback or a meta declaration.
+ root.style.backgroundColor=active.top;
+ root.style.colorScheme=active.mode;
+ const meta=$('meta[name=theme-color]');if(meta.content!==active.top)meta.content=active.top;
+ rememberStartColor118(active);
 };
 
 boot();
