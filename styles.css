@@ -482,3 +482,63 @@ html[data-atmos11] body {
  background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none;
  transform:none;filter:none;mix-blend-mode:normal;transition:none;animation:none;
 }
+
+/* Concept only: reuse exact care. 1.1.10 glass, animation, typography and theme tokens. */
+.gym-card {display:grid;gap:15px;padding:20px;overflow:hidden}
+.gym-heading {display:flex;align-items:center;gap:14px;min-width:0}
+.gym-symbol {width:52px;height:52px;border-radius:16px;flex-shrink:0;display:grid;place-items:center;background:var(--atmos-track);color:var(--accent)}
+.gym-heading h2 {margin:0;font-size:1.55rem}
+.gym-heading .small {display:block;margin-top:3px}
+.gym-list {display:grid;gap:0;min-width:0}
+.gym-exercise {display:grid;grid-template-columns: minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--atmos-card-edge)}
+.gym-exercise strong {font-weight:550;overflow-wrap:anywhere}
+.gym-exercise .small {display:block;margin-top:4px;line-height:1.4}
+.gym-count {white-space:nowrap;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.gym-actions {display:flex;flex-direction:column;align-items:stretch;gap:9px}
+.gym-done {min-height:44px;width:100%;border-radius:999px;background:var(--atmos-selection);color:var(--button);border:0;font-weight:600;transition:opacity .15s,background .22s}
+.gym-done.is-done {background:var(--atmos-track);color:var(--ink)}
+.gym-done:active {opacity:.72}
+.gym-week {display:grid;gap:12px}
+.gym-week-row {display:grid;grid-template-columns:minmax(65px,1fr) minmax(0,2fr);gap:10px;align-items:center}
+.gym-week-row select,.gym-edit-row input {min-width:0;width:100%}
+.gym-edit-row {display:grid;grid-template-columns:minmax(0,1fr) 68px minmax(36px,auto);gap:7px;align-items:end;min-width:0}
+.gym-edit-row .gym-note {grid-column:1/-1}
+.gym-edit-row .field {margin:0;min-width:0}
+.gym-edit-row .icon-btn {align-self:end}
+.gym-library-row {display:flex;align-items:center;gap:12px;text-align:left;width:100%;border:1px solid var(--atmos-card-edge);border-radius:20px;background:var(--atmos-panel);padding:16px;color:var(--ink)}
+.gym-library-row .grow {min-width:0}
+.gym-library-row .gym-symbol {width:40px;height:40px;border-radius:12px}
+.gym-library-row h3 {margin:0}
+.gym-subheader {display:flex;gap:10px;align-items:center}
+.gym-standalone-nav .nav-inner {display:flex!important}
+.gym-standalone-nav button {flex:1}
+.gym-settings-link {padding:10px 0;text-align:center;background:none;border:0;color:var(--muted);font-size:.83rem}
+.gym-alone-info {margin:10px 0 0}
+.gym-format {padding:0 12px 12px}
+.gym-format .seg {padding:4px}
+.gym-format .seg button {min-width:0}
+@media(max-width:350px){.gym-card{padding:15px}.gym-week-row{grid-template-columns:68px minmax(0,1fr)}.gym-edit-row{grid-template-columns:minmax(0,1fr) 64px 32px}.gym-heading h2{font-size:1.35rem}}
+.gym-board-zone {min-height:164px;background:var(--atmos-panel);border-color:var(--atmos-card-edge)}
+.gym-board-zone .board-add {margin-top:auto}
+.gym-board .board-block {border:1px solid var(--atmos-card-edge)}
+.gym-rest-block {border:1px dashed var(--border)!important;background:var(--atmos-track)!important;color:var(--muted)!important}
+.gym-day-edit {min-width:0}
+.gym-day-edit .week-step {padding:11px 12px}
+.gym-tools {justify-content:flex-end}
+.gym-day-edit .week-steps:empty {display:none}
+.gym-day-cards {min-width:0}
+.gym-empty {padding:14px 16px}
+.gym-heading h2,.gym-library-row h3 {overflow-wrap:anywhere;line-height:1.2}
+.gym-library-row strong {overflow-wrap:anywhere}
+.gym-library-row .small {overflow-wrap:anywhere}
+.gym-actions .btn:disabled {opacity:.46;cursor:default}
+
+/* Release-specific refinements; keep the existing glass system. */
+.gym-day-cards .gym-card h2,.gym-library-row h3{overflow-wrap:anywhere}
+.gym-area12 button{min-width:0;font-size:clamp(.75rem,3.8vw,1rem);padding-inline:6px}
+.gym-format .seg button{min-height:44px}
+.gym-card .gym-done{overflow:hidden;isolation:isolate}
+.gym-day-edit .week-step{overflow:hidden}
+.gym-tools{justify-content:flex-end}
+.gym-edit-row input{width:100%;min-width:0}
+.gym-edit-row .gym-note input{max-width:100%}
